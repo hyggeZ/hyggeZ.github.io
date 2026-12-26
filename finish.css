@@ -264,3 +264,77 @@ body{min-width:0}
  .lessonbody li code{font-size:14.5px;margin-inline-end:4px}
 }
 .lessonbody .prosebody>ul,.lessonbody .prosebody>ol{margin-block:23px}
+
+.course .toc li a{display:grid;grid-template-columns:22px 1fr;gap:13px;align-items:baseline;line-height:1.6;font-size:15px}
+.course .toc{scrollbar-width:thin;scrollbar-color:#d8d9d3 transparent}
+.course .toc ol{gap:15px}
+.course .toc li.now:before{top:2px}
+.course .toc em{font-variant-numeric:tabular-nums}
+.course .leadnum{font-size:15px;flex-wrap:wrap;gap:11px}
+.course h1{font-size:clamp(34px,3.3vw,49px);line-height:1.45;letter-spacing:.03em;text-wrap:balance}
+.course .prosebody>p:first-child{font:480 21px/1.95 var(--cn);margin:28px 0 36px}
+.course .prosebody p,.course .prosebody li{font-size:18px;line-height:2.02;letter-spacing:.022em}
+.course .prosebody li+li{margin-top:8px}
+.course .prosebody p+p{margin-top:18px}
+.course .prosebody h2{margin:52px 0 24px;line-height:1.58;letter-spacing:.025em}
+.course .prosebody h3{font-size:21px;margin-top:35px}
+.course strong{font-weight:610}
+.course .source-note,.course .prosebody p.runhint{font:14px/1.9 var(--sans);color:#686b65;letter-spacing:.025em;margin-top:38px}
+.course .source-note{margin-top:59px}
+.course .more{margin-top:23px}
+.course .more a{line-height:1.65;flex:1;max-width:48%;align-items:center}
+.course .more .link{justify-content:flex-end}
+.course .longarr{flex-shrink:0}
+.course .prosebody blockquote{border-left:2px solid #2447ae;color:var(--ink);padding:4px 0 5px 23px;margin:31px 0}
+.course .prosebody blockquote p{font:500 19px/1.97 var(--cn);color:#153e9c}
+.course .prosebody a{text-decoration:underline;text-underline-offset:4px}
+.course .equation{display:block;overflow:auto hidden;padding:10px 1px 13px;margin:17px 0;scrollbar-width:thin;max-width:100%}
+.course math{font-family:'Cambria Math','STIX Two Math','Latin Modern Math',math;font-size:1.14em}
+.course .equation math{font-size:1.36rem;width:max-content;min-width:100%;margin:auto;color:#172f6d}
+.course .tabwrap{margin:24px 0 30px;overflow-x:auto;max-width:100%;scrollbar-width:thin}
+.course .tabwrap table{margin:0;display:table}
+.course table :is(th,td){padding:14px 17px 14px 5px;min-width:81px;vertical-align:top;word-break:normal;line-height:1.75}
+.course table th{font-weight:600;color:var(--blue);border-top:1px solid #838b94}
+.course .prosebody pre{white-space:pre;overflow:auto;font-size:15px;padding-bottom:6px}
+.course .prosebody .codebox{padding:18px 24px;margin:24px 0}
+.course .prosebody .runhint code{font-size:13px}
+.coursebook .bookhead p{line-height:1.9;max-width:32em}
+.coursebook .bookhead{min-height:385px;height:auto;padding-block:38px;gap:22px}
+.coursebook .bookhead .art{flex:none;width:29%;margin-right:0}
+.coursebook .chapter{padding:12px 0;gap:10px}
+.coursebook .chapterblock{grid-template-columns:35% 1fr}
+.coursebook .chapterblock h2{font-size:23px;line-height:1.7;padding:10px 30px 0 0;display:flex}
+.coursebook .chapterblock em{flex-shrink:0;padding-top:12px}
+.coursebook .related p{line-height:1.9;max-width:75%}
+.extension{border-top:1px solid var(--line);padding:31px 0 50px;display:flex;gap:32px;align-items:baseline}
+.topics{margin-top:61px;padding-top:36px;border-top:1px solid var(--line);display:flex;gap:18px 32px;align-items:baseline;flex-wrap:wrap}
+.topics b{font:560 20px var(--cn)}
+.topics a{color:var(--blue)}
+@media(max-width:760px){
+.coursebook .bookhead{min-height:240px;padding-block:31px 38px;gap:11px}
+.coursebook .bookhead .art{width:30%}
+.coursebook .bookhead p{font-size:14px}
+.coursebook .bookhead h1{font-size:clamp(28px,8.2vw,39px)}
+.coursebook .chapter{font-size:16px;grid-template-columns:28px 1fr 18px}
+.coursebook .chapterblock h2{font-size:20px;padding:0}
+.coursebook .chapterblock em{padding-top:9px}
+.coursebook .related p{max-width:100%}
+.course .leadnum{font-size:12px}
+.course .lessonbody h1{font-size:29px}
+.course .prosebody>p:first-child{font-size:18px}
+.course .prosebody p,.course .prosebody li{font-size:16px;line-height:1.94}
+.course .prosebody h2{font-size:22px;margin:42px 0 17px}
+.course .prosebody h3{font-size:19px}
+.course .prosebody blockquote p{font-size:16px}
+.course .prosebody blockquote{padding-left:17px}
+.course .equation math{font-size:1.13rem}
+.course .tabwrap :is(th,td){font-size:14px}
+.course .prosebody pre{font-size:13px}
+.course .prosebody .codebox{padding:14px}
+.course .prosebody p.runhint,.course .source-note{font-size:13px}
+.course .more a{font-size:13px}
+.course .more .longarr{display:none}
+.topics{gap:16px 25px}
+.topics b{width:100%;font-size:18px}
+.topics a{font-size:14px}
+}

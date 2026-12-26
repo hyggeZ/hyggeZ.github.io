@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>EPR、无信号与 CHSH · 量子信息 · hyggeZ</title><link href="styles.css" rel="stylesheet"/><style>.lesson{width:1120px;margin:89px auto 120px;display:grid;grid-template-columns:207px 740px;gap:102px;align-items:start}
+.toc{font:420 16px/1.4 var(--sans);color:var(--grey)}
+.toc .back{font-size:16px}
+.toc ol{display:flex;flex-direction:column;gap:21px;margin-top:38px;list-style:none}
+.toc li{display:flex;align-items:center;gap:22px;position:relative}
+.toc em{color:#868984;font:15px var(--sans);font-variant-numeric:tabular-nums}
+.toc li.now,.toc li.now em{color:var(--blue);font-weight:550}
+.toc li.now:before{position:absolute;content:'';width:2px;height:21px;left:-16px;background:var(--blue)}
+.leadnum{font-size:16px;letter-spacing:.08em;display:flex;gap:16px;align-items:center;color:var(--blue)}
+.leadnum span{height:1px;width:26px;background:currentColor}
+.lessonbody h1{font-size:55px;margin:16px 0 31px;letter-spacing:.06em}
+.lessonbody p{font:420 19px/2 var(--sans);color:#343733;letter-spacing:.025em;text-align:justify}
+.lessonbody h2{font-size:29px;letter-spacing:.04em;margin:52px 0 21px}
+.lessonbody code{font:16.5px var(--mono);color:var(--blue)}
+.timefig{margin:28px 0 33px;text-align:center}
+.timefig svg{width:94%;font:440 18px var(--sans)}
+figcaption{font:15px/1.75 var(--cn);color:var(--grey)}
+.codebox{background:#f1f2ef;margin:31px 0 26px;padding:19px 30px 30px}
+.codebox .bar,.codebox .bar span{display:flex;align-items:center;justify-content:space-between;gap:7px;font-family:var(--sans);color:var(--grey);font-size:14px}
+.codebox .bar{font:14px var(--mono);margin-bottom:23px}
+.codebox pre{font:16px/1.65 var(--mono);tab-size:4}
+.codebox .k{color:var(--blue)}.codebox .fn{color:#af4420}
+.more{display:flex;align-items:center;justify-content:space-between;margin-top:76px;padding-top:34px;border-top:1px solid var(--line)}
+
+</style><link href="finish.css" rel="stylesheet"/><link href="assets/mark.svg" rel="icon" type="image/svg+xml"/><script defer="" src="script.js"></script><meta content="量子信息 · EPR、无信号与 CHSH。若两人相隔很远，沿相同方向测量反对称态，总能得到相反结果。能否解释为出发前就各带了一份答案？只问同一道题时当然可以。真正的检验来自两人各自随机选择问题。 条件统计与无条件统计 EPR 的思路是，如果在不扰动远处系统的情况下能确定它的某个结果，就追问" name="description"/></head><body class="crypto-01-page"><header class="frame" id="top"><a class="brand" href="index.html">hyggeZ</a><nav aria-label="网站导航"><a href="index.html">首页</a><a aria-current="page" class="active" href="stacks.html">技术栈</a><a href="map.html">交叉图</a><a href="essays.html">随笔</a><a aria-label="搜索笔记" class="search" href="search.html"><svg aria-hidden="true" class="icon" fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="21"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg></a><a class="gh" href="https://github.com/hyggeZ" rel="noopener noreferrer" target="_blank">GitHub <svg aria-hidden="true" class="icon" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24" width="16"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a></nav><button aria-controls="smallnav" aria-expanded="false" aria-label="打开导航" class="menu"><svg aria-hidden="true" class="icon" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="24"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg><svg aria-hidden="true" class="icon" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="24"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button><div hidden="" id="smallnav"><a href="index.html">首页</a><a aria-current="page" class="active" href="stacks.html">技术栈</a><a href="map.html">交叉图</a><a href="essays.html">随笔</a><a href="search.html">搜索 <svg aria-hidden="true" class="icon" fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="18"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg></a><a class="gh" href="https://github.com/hyggeZ" rel="noopener noreferrer" target="_blank">GitHub <svg aria-hidden="true" class="icon" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24" width="16"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a></div></header><main class="lesson course"><aside class="toc"><a class="back" href="quantum.html"><svg aria-hidden="true" class="icon" fill="none" height="17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="17"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg> 量子信息目录</a><ol><li class=""><a href="quantum-01.html"><em>01</em><span>双缝、干涉与路径信息</span></a></li><li class=""><a href="quantum-02.html"><em>02</em><span>复向量、内积与换基</span></a></li><li class=""><a href="quantum-03.html"><em>03</em><span>酉演化、一般测量与投影</span></a></li><li class=""><a href="quantum-04.html"><em>04</em><span>自旋、泡利矩阵与不相容</span></a></li><li class=""><a href="quantum-05.html"><em>05</em><span>张量积与贝尔态</span></a></li><li class=""><a href="quantum-06.html"><em>06</em><span>密度算子与部分转置</span></a></li><li class=""><a href="quantum-07.html"><em>07</em><span>偏迹和施密特分解</span></a></li><li class=""><a href="quantum-08.html"><em>08</em><span>布洛赫球与九个关联量</span></a></li><li class="now"><a aria-current="page" href="quantum-09.html"><em>09</em><span>EPR、无信号与 CHSH</span></a></li><li class=""><a href="quantum-10.html"><em>10</em><span>上下文性与五边形检验</span></a></li><li class=""><a href="quantum-11.html"><em>11</em><span>不可克隆与量子通信</span></a></li><li class=""><a href="quantum-12.html"><em>12</em><span>可逆电路与通用计算</span></a></li><li class=""><a href="quantum-13.html"><em>13</em><span>四个位置的振幅放大</span></a></li><li class=""><a href="quantum-14.html"><em>14</em><span>惊奇考试与认知状态更新</span></a></li><li class=""><a href="quantum-15.html"><em>15</em><span>从边际分布到上下文性</span></a></li><li class=""><a href="quantum-16.html"><em>16</em><span>共享梯度、概率重构与镜像</span></a></li><li class=""><a href="quantum-17.html"><em>17</em><span>因果方向与高阶语义</span></a></li></ol></aside><article class="lessonbody"><div class="leadnum">量子信息 · 09<span></span>量子信息与计算</div><h1>EPR、无信号与 CHSH</h1><div class="prosebody"><p>若两人相隔很远，沿相同方向测量反对称态，总能得到相反结果。能否解释为出发前就各带了一份答案？只问同一道题时当然可以。真正的检验来自两人各自随机选择问题。</p>
+<h2 id="s1">条件统计与无条件统计</h2>
+<p>EPR 的思路是，如果在不扰动远处系统的情况下能确定它的某个结果，就追问这个结果是否已经对应某种客观属性。纠缠允许在知道对方结果后作出确定预测。它却没有给本地观察者一个可以控制的输入开关。</p>
+<p>设 Alice 想看到结果 a，对应正算子 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>E</mi><mi>a</mi></msub></mrow></math>。Bob 在自己的系统做完一组操作，结果为 b，对应 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>M</mi><mi>b</mi></msub></mrow></math>，但不把结果发给 Alice。将联合概率对 b 求和，用迹的循环性质可得</p>
+<div class="equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>p</mi><mo stretchy="false">(</mo><mi>a</mi><mo stretchy="false">)</mo><mo>=</mo><munder><mo>∑</mo><mi>b</mi></munder><mo>tr</mo><mo stretchy="false">[</mo><mo stretchy="false">(</mo><msub><mi>E</mi><mi>a</mi></msub><mo>⊗</mo><msubsup><mi>M</mi><mi>b</mi><mi>†</mi></msubsup><msub><mi>M</mi><mi>b</mi></msub><mo stretchy="false">)</mo><mi>ρ</mi><mo stretchy="false">]</mo><mo>=</mo><mo>tr</mo><mo stretchy="false">[</mo><mo stretchy="false">(</mo><msub><mi>E</mi><mi>a</mi></msub><mo>⊗</mo><mi>I</mi><mo stretchy="false">)</mo><mi>ρ</mi><mo stretchy="false">]</mo><mo>.</mo></mrow></math></div>
+<p>因此只要 Bob 的操作整体保持迹，Alice 的本地统计不变。若只保留 Bob 测得正值的样本，实际上换成了条件概率，Alice 必须先知道那份筛选名单。无信号限制和强关联可以同时成立。</p>
+<h2 id="s2">把「带着答案」写成一个上界</h2>
+<p>每轮有共享变量 λ。Alice 根据自己的设置 x 选择 A₀ 或 A₁，Bob 根据 y 选择 B₀ 或 B₁，回答都取 ±1。假设 λ 的分布独立于本轮设置，且每端的回答不依赖远端问题。对固定 λ 写出</p>
+<div class="equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>S</mi><mi>λ</mi></msub><mo>=</mo><msub><mi>A</mi><mn>0</mn></msub><mo stretchy="false">(</mo><msub><mi>B</mi><mn>0</mn></msub><mo>+</mo><msub><mi>B</mi><mn>1</mn></msub><mo stretchy="false">)</mo><mo>+</mo><msub><mi>A</mi><mn>1</mn></msub><mo stretchy="false">(</mo><msub><mi>B</mi><mn>0</mn></msub><mo>−</mo><msub><mi>B</mi><mn>1</mn></msub><mo stretchy="false">)</mo><mo>.</mo></mrow></math></div>
+<p>若 B₀ 与 B₁ 同号，第一对括号为 ±2、第二对为零。若异号，情形互换。因此每行的绝对值恒为 2。局部随机性可包含在更大的 λ 中，取平均便有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false">|</mo><msub><mi>E</mi><mrow><mn>00</mn></mrow></msub><mo>+</mo><msub><mi>E</mi><mrow><mn>01</mn></mrow></msub><mo>+</mo><msub><mi>E</mi><mrow><mn>10</mn></mrow></msub><mo>−</mo><msub><mi>E</mi><mrow><mn>11</mn></mrow></msub><mo stretchy="false">|</mo><mo>≤</mo><mn>2</mn></mrow></math>。</p>
+<h2 id="s3">为什么能测到 2√2</h2>
+<p>由上一章，反对称态的相关函数为 −a·b。取 Alice 的方向为 z、x，Bob 的方向为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>−</mo><mo stretchy="false">(</mo><mi>z</mi><mo>+</mo><mi>x</mi><mo stretchy="false">)</mo><mo>/</mo><msqrt><mn>2</mn></msqrt></mrow></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>−</mo><mo stretchy="false">(</mo><mi>z</mi><mo>−</mo><mi>x</mi><mo stretchy="false">)</mo><mo>/</mo><msqrt><mn>2</mn></msqrt></mrow></math>。前面三个内积给出正的 1/√2，最后一个为负的 1/√2。代入上式，四项同号，总和 2√2。</p>
+<p>还可以验证这是量子上界。把 S 换成两端算子的张量和，用各自平方为 I 展开，得到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mi>S</mi><mn>2</mn></msup><mo>=</mo><mn>4</mn><mi>I</mi><mo>−</mo><mo stretchy="false">[</mo><msub><mi>A</mi><mn>0</mn></msub><mo>,</mo><msub><mi>A</mi><mn>1</mn></msub><mo stretchy="false">]</mo><mo>⊗</mo><mo stretchy="false">[</mo><msub><mi>B</mi><mn>0</mn></msub><mo>,</mo><msub><mi>B</mi><mn>1</mn></msub><mo stretchy="false">]</mo></mrow></math>。两个酉算子交换子的范数至多为 2，因此平方的范数至多 8，S 的范数至多 2√2。</p>
+<p class="runhint">保存为 <code>main.cpp</code>，用 <code>g++ -std=c++17 main.cpp -o main</code> 编译，运行生成的程序。</p><div class="codebox"><div class="bar" title="保存为 main.cpp 后执行 g++ -std=c++17 main.cpp -o main">C++17<button class="copyit" type="button">复制</button></div><pre tabindex="0"><code>#include &lt;algorithm&gt;
+#include &lt;cmath&gt;
+#include &lt;iomanip&gt;
+#include &lt;iostream&gt;
+using namespace std;
+int main() {
+    int bound = 0;
+    for (int mask = 0; mask &lt; 16; ++mask) {
+        auto v = [mask](int i){ return (mask &gt;&gt; i &amp; 1) ? 1 : -1; };
+        int s = v(0)*(v(2)+v(3)) + v(1)*(v(2)-v(3));
+        bound = max(bound, abs(s));
+    }
+    double pi = acos(-1.0);
+    double a[] = {0, pi/2}, b[] = {5*pi/4, 3*pi/4};
+    double s = 0;
+    for(int x=0;x&lt;2;++x)
+        for(int y=0;y&lt;2;++y)
+            s += (x*y ? -1 : 1) * -cos(a[x]-b[y]);
+    cout &lt;&lt; bound &lt;&lt; " " &lt;&lt; fixed &lt;&lt; setprecision(6) &lt;&lt; s &lt;&lt; "\n";
+}</code></pre></div>
+<div class="codebox"><div class="bar">运行结果<button class="copyit" type="button">复制</button></div><pre tabindex="0"><code>2 2.828427</code></pre></div>
+<p>前半段穷举四个预设答案的 16 种组合。后半段用平面中的角差计算内积，得到理论期望，没有模拟有限采样误差。</p>
+<h2 id="s4">上界为什么不是 4</h2>
+<p>若只要求每项都不超过 1，代数上界是 4。设一个抽象盒子产生均匀随机位 a，另一端位 b 满足 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>a</mi><mo>⊕</mo><mi>b</mi><mo>=</mo><mi>x</mi><mi>y</mi></mrow></math>。单看任一端仍均匀，转换成 ±1 后四个相关为 1、1、1、−1。这就是 PR 盒。它满足无信号条件，却超过量子上界。若允许双方传递问题，经典程序也能做出这个表，此时局域性前提已经改变。</p>
+</div><p class="source-note">P2 量子信息与量子计算 · 第 2–28 页</p><section class="more"><a class="back" href="quantum-08.html"><svg aria-hidden="true" class="icon" fill="none" height="17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="17"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg> 布洛赫球与九个关联量</a><a class="link" href="quantum-10.html">上下文性与五边形检验<span class="longarr"><svg fill="none" height="15" viewbox="0 0 36 15" width="36"><path d="M0 7.6h34m-6.6-6.3 6.4 6.3-6.4 6.3" stroke="currentColor" stroke-width="1.4"></path></svg></span></a></section></article></main><footer class="frame"><span>©  <em>hyggeZ</em></span><a href="#top">回到顶部 <svg aria-hidden="true" class="icon" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="16"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg></a></footer></body></html>

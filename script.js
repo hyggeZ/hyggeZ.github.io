@@ -1,4 +1,4 @@
-const mapLabels={"HTTPS":"https","Go 语言":"go","前端基础":"web","密码学":"crypto","net/http":"http","Fetch API":"fetch","TLS":"tls","数字证书":"cert","HTTP 客户端":"client","数字签名":"sign","RAG":"notes"};
+const mapLabels={"HTTPS": "https", "Go 语言": "go", "前端基础": "web", "密码学": "crypto", "net/http": "http", "Fetch API": "fetch", "TLS": "tls", "数字证书": "cert", "HTTP 客户端": "client", "数字签名": "sign", "RAG": "notes", "量子信息": "quantum"};
 'use strict';
 const $=(s,root=document)=>root.querySelector(s);
 const all=(s,root=document)=>[...root.querySelectorAll(s)];
@@ -73,7 +73,7 @@ if($('.chart')){
  $('#graphBtn').classList.toggle('current',!isList);$('#listBtn').classList.toggle('current',isList)
  for(const t of all('[data-info]'))t.hidden=t.dataset.info!==focus
  for(const n of all('[data-key]')){const yes=n.dataset.key===focus;n.classList.toggle('chosen',yes);n.setAttribute('aria-current',yes?'true':'false')}
- if(scroll&&!isList)detail.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'})
+ if(scroll&&!isList)detail.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'})
  }
  selectTopic(!!location.hash&&location.hash!=='#list');window.addEventListener('hashchange',()=>selectTopic(true))
 }
@@ -108,3 +108,9 @@ function routeLegacy() {
  if(typeof url==='string')location.replace(url)
 }
 window.addEventListener('hashchange',routeLegacy);routeLegacy()
+
+const here=document.querySelector('.course .toc li.now')
+if(here&&here.parentNode&&here.offsetParent){
+ const side=here.closest('.toc')
+ if(side && side.scrollHeight>side.clientHeight)side.scrollTop=here.offsetTop-side.clientHeight/2
+}
