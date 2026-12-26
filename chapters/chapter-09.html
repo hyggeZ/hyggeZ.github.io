@@ -1,11 +1,37 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>九、协程 | hyggeZ</title><link rel="stylesheet" href="../styles.css"></head><body><header class="topbar"><a class="brand" href="../index.html"><span class="brand-mark">G</span><span>hyggeZ · Go 笔记</span></a><nav class="top-actions"><span class="reading-progress"><span id="progress"></span></span><button id="theme-toggle" type="button">☾</button></nav></header><aside class="sidebar"><p class="eyebrow">Go 学习路径</p><a class="" href="chapter-00.html">〇、 语言结构</a><a class="" href="chapter-01.html">一、 变量声明（静态语言）</a><a class="" href="chapter-02.html">二、 输入输出</a><a class="" href="chapter-03.html">三、 数据类型</a><a class="" href="chapter-04.html">四、派生数据类型</a><a class="" href="chapter-05.html">五、语句</a><a class="" href="chapter-06.html">六、函数</a><a class="" href="chapter-07.html">七、结构体与方法</a><a class="" href="chapter-08.html">八、接口</a><a class="active" href="chapter-09.html">九、协程</a><a class="" href="chapter-10.html">十、线程安全</a></aside><main id="top"><article><header class="chapter-hero"><p class="section-number">九</p><h1>协程</h1></header>
-<p>是用户级线程，在任何普通函数调用前加 go 关键字。因为主线程结束协程自动结束，所以需要等待协程</p>
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>协程 · hyggeZ</title><link href="../styles.css" rel="stylesheet"/><style>.lesson{width:1120px;margin:89px auto 120px;display:grid;grid-template-columns:207px 740px;gap:102px;align-items:start}
+.toc{font:420 16px/1.4 var(--sans);color:var(--grey)}
+.toc .back{font-size:16px}
+.toc ol{display:flex;flex-direction:column;gap:21px;margin-top:38px;list-style:none}
+.toc li{display:flex;align-items:center;gap:22px;position:relative}
+.toc em{color:#868984;font:15px var(--sans);font-variant-numeric:tabular-nums}
+.toc li.now,.toc li.now em{color:var(--blue);font-weight:550}
+.toc li.now:before{position:absolute;content:'';width:2px;height:21px;left:-16px;background:var(--blue)}
+.leadnum{font-size:16px;letter-spacing:.08em;display:flex;gap:16px;align-items:center;color:var(--blue)}
+.leadnum span{height:1px;width:26px;background:currentColor}
+.lessonbody h1{font-size:55px;margin:16px 0 31px;letter-spacing:.06em}
+.lessonbody p{font:420 19px/2 var(--sans);color:#343733;letter-spacing:.025em;text-align:justify}
+.lessonbody h2{font-size:29px;letter-spacing:.04em;margin:52px 0 21px}
+.lessonbody code{font:16.5px var(--mono);color:var(--blue)}
+.timefig{margin:28px 0 33px;text-align:center}
+.timefig svg{width:94%;font:440 18px var(--sans)}
+figcaption{font:15px/1.75 var(--cn);color:var(--grey)}
+.codebox{background:#f1f2ef;margin:31px 0 26px;padding:19px 30px 30px}
+.codebox .bar,.codebox .bar span{display:flex;align-items:center;justify-content:space-between;gap:7px;font-family:var(--sans);color:var(--grey);font-size:14px}
+.codebox .bar{font:14px var(--mono);margin-bottom:23px}
+.codebox pre{font:16px/1.65 var(--mono);tab-size:4}
+.codebox .k{color:var(--blue)}.codebox .fn{color:#af4420}
+.more{display:flex;align-items:center;justify-content:space-between;margin-top:76px;padding-top:34px;border-top:1px solid var(--line)}
+
+</style><link href="../finish.css" rel="stylesheet"/><link href="../assets/mark.svg" rel="icon" type="image/svg+xml"/><script defer="" src="../script.js"></script><meta content="协程 · hyggeZ。用 go 关键字可以启动一个 goroutine。main 函数返回时程序退出，如果还需要等待其他 goroutine 完成，就要安排同步。" name="description"/></head><body class="go-09-page"><header class="frame" id="top"><a class="brand" href="../index.html">hyggeZ</a><nav aria-label="网站导航"><a href="../index.html">首页</a><a aria-current="page" class="active" href="../stacks.html">技术栈</a><a href="../map.html">交叉图</a><a href="../essays.html">随笔</a><a aria-label="搜索笔记" class="search" href="../search.html"><svg aria-hidden="true" class="icon" fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="21"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg></a><a class="gh" href="https://github.com/hyggeZ" rel="noopener noreferrer" target="_blank">GitHub <svg aria-hidden="true" class="icon" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24" width="16"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a></nav><button aria-controls="smallnav" aria-expanded="false" aria-label="打开导航" class="menu"><svg aria-hidden="true" class="icon" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="24"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg><svg aria-hidden="true" class="icon" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="24"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button><div hidden="" id="smallnav"><a href="../index.html">首页</a><a aria-current="page" class="active" href="../stacks.html">技术栈</a><a href="../map.html">交叉图</a><a href="../essays.html">随笔</a><a href="../search.html">搜索 <svg aria-hidden="true" class="icon" fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="18"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg></a><a class="gh" href="https://github.com/hyggeZ" rel="noopener noreferrer" target="_blank">GitHub <svg aria-hidden="true" class="icon" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24" width="16"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a></div></header><main class="lesson"><aside class="toc"><a class="back" href="../golang.html"><svg aria-hidden="true" class="icon" fill="none" height="17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="17"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg> Go 语言目录</a><ol><li class=""><a href="chapter-00.html"><em>00</em>语言结构</a></li><li class=""><a href="chapter-01.html"><em>01</em>变量声明</a></li><li class=""><a href="chapter-02.html"><em>02</em>输入输出</a></li><li class=""><a href="chapter-03.html"><em>03</em>数据类型</a></li><li class=""><a href="chapter-04.html"><em>04</em>派生数据类型</a></li><li class=""><a href="chapter-05.html"><em>05</em>语句</a></li><li class=""><a href="chapter-06.html"><em>06</em>函数</a></li><li class=""><a href="chapter-07.html"><em>07</em>结构体与方法</a></li><li class=""><a href="chapter-08.html"><em>08</em>接口</a></li><li class="now"><a aria-current="page" href="chapter-09.html"><em>09</em>协程</a></li><li class=""><a href="chapter-10.html"><em>10</em>线程安全</a></li></ol></aside><article class="lessonbody"><div class="leadnum">第九章<span></span>并发编程</div><h1>协程</h1><div class="prosebody"><p>用 go 关键字可以启动一个 goroutine。main 函数返回时程序退出，如果还需要等待其他 goroutine 完成，就要安排同步。</p>
 <h2>1. sync.WaitGroup  协程计数器</h2>
-<div class="code-card"><div class="code-head"><span>Go</span><button class="copy" type="button">复制</button></div><pre><code class="language-go">var wg = sync.WaitGroup{}// 可以var wg sync.WaitGroup
-wg.Add()  wg.Done()  wg.Wait()</code></pre></div>
-<div class="code-card"><div class="code-head"><span>Go</span><button class="copy" type="button">复制</button></div><pre><code class="language-go">func worker(id int, wg *sync.WaitGroup) {
+<div class="code-card"><div class="code-head"><span>Go</span><button aria-label="复制代码" class="copyit" type="button"><svg aria-hidden="true" class="icon" fill="none" height="17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="17"><rect height="14" rx="2" ry="2" width="14" x="8" y="8"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg><span>复制</span></button></div><pre><code class="language-go">var wg = sync.WaitGroup{}// 可以var wg sync.WaitGroup
+wg.Add(1)  // 增加一个任务
+wg.Done()  // 标记任务完成
+wg.Wait()  // 等待所有任务完成</code></pre></div>
+<div class="code-card"><div class="code-head"><span>Go</span><button aria-label="复制代码" class="copyit" type="button"><svg aria-hidden="true" class="icon" fill="none" height="17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="17"><rect height="14" rx="2" ry="2" width="14" x="8" y="8"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg><span>复制</span></button></div><pre><code class="language-go">func worker(id int, wg *sync.WaitGroup) {
     defer wg.Done()
-    fmt.Printf(&quot;工人 %d 开始干活...\n&quot;, id)
+    fmt.Printf("工人 %d 开始干活...\n", id)
 }
 
 func main() {
@@ -15,26 +41,26 @@ func main() {
         go worker(i, &amp;wg)
     }
     wg.Wait()
-    fmt.Println(&quot;所有工人干完活了，主程序安全退出。&quot;)
+    fmt.Println("所有工人干完活了，主程序安全退出。")
 }</code></pre></div>
 <h2>2. channel 通道</h2>
 <p>是一个线程安全的，自带阻塞锁和等待队列的物理管道</p>
 <h3>（1）创建管道，必须用make函数初始化</h3>
-<div class="code-card"><div class="code-head"><span>Go</span><button class="copy" type="button">复制</button></div><pre><code class="language-go">ch := make(chan int)    // 创建一个只能传递 int 类型的管道
+<div class="code-card"><div class="code-head"><span>Go</span><button aria-label="复制代码" class="copyit" type="button"><svg aria-hidden="true" class="icon" fill="none" height="17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="17"><rect height="14" rx="2" ry="2" width="14" x="8" y="8"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg><span>复制</span></button></div><pre><code class="language-go">ch := make(chan int)    // 创建一个只能传递 int 类型的管道
 chStr := make(chan string) // 创建一个只能传递 string 类型的管道
 ch := make(chan int, 3) // 创建一个容量为 3 的有缓冲通道</code></pre></div>
 <h3>（2）发送数据 管道 &lt;- 数据</h3>
-<div class="code-card"><div class="code-head"><span>Go</span><button class="copy" type="button">复制</button></div><pre><code class="language-go">ch &lt;- 42 // 把数字 42 推进 ch 管道</code></pre></div>
+<div class="code-card"><div class="code-head"><span>Go</span><button aria-label="复制代码" class="copyit" type="button"><svg aria-hidden="true" class="icon" fill="none" height="17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="17"><rect height="14" rx="2" ry="2" width="14" x="8" y="8"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg><span>复制</span></button></div><pre><code class="language-go">ch &lt;- 42 // 把数字 42 推进 ch 管道</code></pre></div>
 <h3>（3）接收数据 变量 &lt;- 管道</h3>
-<div class="code-card"><div class="code-head"><span>Go</span><button class="copy" type="button">复制</button></div><pre><code class="language-go">result := &lt;-ch  // 从 ch 管道里捞出一个数据，赋值给 result</code></pre></div>
-<div class="code-card"><div class="code-head"><span>Go</span><button class="copy" type="button">复制</button></div><pre><code class="language-go">func worker(id int, ch chan int, wg *sync.WaitGroup) {
+<div class="code-card"><div class="code-head"><span>Go</span><button aria-label="复制代码" class="copyit" type="button"><svg aria-hidden="true" class="icon" fill="none" height="17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="17"><rect height="14" rx="2" ry="2" width="14" x="8" y="8"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg><span>复制</span></button></div><pre><code class="language-go">result := &lt;-ch  // 从 ch 管道里捞出一个数据，赋值给 result</code></pre></div>
+<div class="code-card"><div class="code-head"><span>Go</span><button aria-label="复制代码" class="copyit" type="button"><svg aria-hidden="true" class="icon" fill="none" height="17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="17"><rect height="14" rx="2" ry="2" width="14" x="8" y="8"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg><span>复制</span></button></div><pre><code class="language-go">func worker(id int, ch chan int, wg *sync.WaitGroup) {
     defer wg.Done()
     time.Sleep(time.Duration(id*100) * time.Millisecond)
     result := id*10 + 5
     ch &lt;- result
-    fmt.Printf(&quot;工人 %d：把结果 %d 扔进了通道\n&quot;, id, result)
+    fmt.Printf("工人 %d：把结果 %d 扔进了通道\n", id, result)
 }</code></pre></div>
-<div class="code-card"><div class="code-head"><span>Go</span><button class="copy" type="button">复制</button></div><pre><code class="language-go">func main() {
+<div class="code-card"><div class="code-head"><span>Go</span><button aria-label="复制代码" class="copyit" type="button"><svg aria-hidden="true" class="icon" fill="none" height="17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="17"><rect height="14" rx="2" ry="2" width="14" x="8" y="8"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg><span>复制</span></button></div><pre><code class="language-go">func main() {
     ch := make(chan int, 5)
     var wg sync.WaitGroup
     for i := 1; i &lt;= 3; i++ {
@@ -46,23 +72,23 @@ ch := make(chan int, 3) // 创建一个容量为 3 的有缓冲通道</code></pr
         close(ch)
     }()
     for val := range ch {
-        fmt.Printf(&quot;成功捞出数据：%d\n&quot;, val)
+        fmt.Printf("成功捞出数据：%d\n", val)
     }
 }</code></pre></div>
 <h2>3. select 多路复用监听器</h2>
-<div class="code-card"><div class="code-head"><span>Go</span><button class="copy" type="button">复制</button></div><pre><code class="language-go">func taskOne(ch1 chan string) {
+<div class="code-card"><div class="code-head"><span>Go</span><button aria-label="复制代码" class="copyit" type="button"><svg aria-hidden="true" class="icon" fill="none" height="17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="17"><rect height="14" rx="2" ry="2" width="14" x="8" y="8"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg><span>复制</span></button></div><pre><code class="language-go">func taskOne(ch1 chan string) {
     time.Sleep(2 * time.Second)
-    ch1 &lt;- &quot;来自任务一的数据&quot;
+    ch1 &lt;- "来自任务一的数据"
 }
 func taskTwo(ch2 chan string) {
     time.Sleep(1 * time.Second)
-    ch2 &lt;- &quot;来自任务二的数据&quot;
+    ch2 &lt;- "来自任务二的数据"
 }
 
 select {
     case res1 := &lt;-ch1:
-    fmt.Println(&quot;抓取到分支一：&quot;, res1)
+    fmt.Println("抓取到分支一：", res1)
     case res2 := &lt;-ch2:
-    fmt.Println(&quot;抓取到分支二：&quot;, res2)
+    fmt.Println("抓取到分支二：", res2)
 }</code></pre></div>
-<p>select语句只执行一次，如果需要无限循环，要套一个for循环</p><nav class="pager"><a href=chapter-08.html>← 上一章</a><a href=chapter-10.html>下一章 →</a></nav><footer class="article-footer"><span>Go 学习笔记</span><a href="#top">返回顶部 ↑</a></footer></article></main><script src="../script.js"></script></body></html>
+<p>select语句只执行一次，如果需要无限循环，要套一个for循环</p></div><section class="more"><a class="back" href="chapter-08.html"><svg aria-hidden="true" class="icon" fill="none" height="17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="17"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg> 接口</a><a class="link" href="chapter-10.html">线程安全<span class="longarr"><svg fill="none" height="15" viewbox="0 0 36 15" width="36"><path d="M0 7.6h34m-6.6-6.3 6.4 6.3-6.4 6.3" stroke="currentColor" stroke-width="1.4"></path></svg></span></a></section></article></main><footer class="frame"><span>©  <em>hyggeZ</em></span><a href="#top">回到顶部 <svg aria-hidden="true" class="icon" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="16"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg></a></footer></body></html>

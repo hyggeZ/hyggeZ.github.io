@@ -1,32 +1,10 @@
-# hyggeZ 学习笔记
+# hyggeZ 技术手记
 
-这是发布在 GitHub Pages 上的个人学习笔记网站。
+[个人技术博客](https://hyggez.github.io/) 使用静态 HTML、CSS 和原生 JavaScript。直接打开 index.html 即可阅读，或从项目目录运行 python -m http.server 8000 后访问 http://localhost:8000/ 。
 
-- 网站地址：<https://hyggeZ.github.io>
-- Golang：11 个章节，包含语言结构、数据类型、函数、接口、协程和线程安全
-- 前端基础：3 节，包含 DOM、HTML 与 DOM 属性、CSS 选择器和 JavaScript 基础
-- 页面功能：A/B 首页风格切换、主题切换、B 风格环境音乐、轻量动画、阅读进度、代码高亮、代码复制和移动端适配
+- 首页展示技术栈和随笔，stacks.html 收录全部目录。
+- map.html 提供图谱、文字索引和交叉阅读。
+- essays.html 按主题筛选短文。按 / 打开 search.html，在本地检索。
+- 保留原有 Go、前端及计算机基础路径，旧的章节锚点会转到相应小节。
 
-## 页面结构
-
-- `index.html`：博客主页和笔记入口
-- `golang.html`：Golang 笔记目录
-- `frontend.html`：前端基础笔记
-- `chapters/`：Golang 分章节内容
-- `styles.css`：全站共用样式
-- `script.js`：主题切换、代码复制、语法高亮和阅读进度
-- `assets/style-b-tree.png`：B 风格原创古树主视觉插画
-
-首页的风格选择会保存在浏览器中。A 是山林杂志与实体书封面风格，包含实时轮播歌词、环境声音、满屏首屏、笔记书架和知识碎片；B 是以古树、旧纸与时间感为主题的文学编辑风格。环境声音由浏览器实时合成，只有在用户主动点击后才会播放。
-
-页面 UI 复用说明参见 `UI_TEMPLATE.md`。
-
-## 本地预览
-
-在仓库目录启动一个静态文件服务器，然后访问首页即可。例如：
-
-```bash
-python -m http.server 8000
-```
-
-浏览器访问 `http://localhost:8000`。
+正文、插图和脚本随站点提供。修改页面后请同步检查章节目录、相邻导航、交叉阅读和搜索索引。排版约定见 UI_TEMPLATE.md。

@@ -1,6 +1,30 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>五、语句 | hyggeZ</title><link rel="stylesheet" href="../styles.css"></head><body><header class="topbar"><a class="brand" href="../index.html"><span class="brand-mark">G</span><span>hyggeZ · Go 笔记</span></a><nav class="top-actions"><span class="reading-progress"><span id="progress"></span></span><button id="theme-toggle" type="button">☾</button></nav></header><aside class="sidebar"><p class="eyebrow">Go 学习路径</p><a class="" href="chapter-00.html">〇、 语言结构</a><a class="" href="chapter-01.html">一、 变量声明（静态语言）</a><a class="" href="chapter-02.html">二、 输入输出</a><a class="" href="chapter-03.html">三、 数据类型</a><a class="" href="chapter-04.html">四、派生数据类型</a><a class="active" href="chapter-05.html">五、语句</a><a class="" href="chapter-06.html">六、函数</a><a class="" href="chapter-07.html">七、结构体与方法</a><a class="" href="chapter-08.html">八、接口</a><a class="" href="chapter-09.html">九、协程</a><a class="" href="chapter-10.html">十、线程安全</a></aside><main id="top"><article><header class="chapter-hero"><p class="section-number">五</p><h1>语句</h1></header>
-<h2>1. if语句</h2>
-<div class="code-card"><div class="code-head"><span>Go</span><button class="copy" type="button">复制</button></div><pre><code class="language-go">if value, ok := myMap[1]; ok {
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>语句 · hyggeZ</title><link href="../styles.css" rel="stylesheet"/><style>.lesson{width:1120px;margin:89px auto 120px;display:grid;grid-template-columns:207px 740px;gap:102px;align-items:start}
+.toc{font:420 16px/1.4 var(--sans);color:var(--grey)}
+.toc .back{font-size:16px}
+.toc ol{display:flex;flex-direction:column;gap:21px;margin-top:38px;list-style:none}
+.toc li{display:flex;align-items:center;gap:22px;position:relative}
+.toc em{color:#868984;font:15px var(--sans);font-variant-numeric:tabular-nums}
+.toc li.now,.toc li.now em{color:var(--blue);font-weight:550}
+.toc li.now:before{position:absolute;content:'';width:2px;height:21px;left:-16px;background:var(--blue)}
+.leadnum{font-size:16px;letter-spacing:.08em;display:flex;gap:16px;align-items:center;color:var(--blue)}
+.leadnum span{height:1px;width:26px;background:currentColor}
+.lessonbody h1{font-size:55px;margin:16px 0 31px;letter-spacing:.06em}
+.lessonbody p{font:420 19px/2 var(--sans);color:#343733;letter-spacing:.025em;text-align:justify}
+.lessonbody h2{font-size:29px;letter-spacing:.04em;margin:52px 0 21px}
+.lessonbody code{font:16.5px var(--mono);color:var(--blue)}
+.timefig{margin:28px 0 33px;text-align:center}
+.timefig svg{width:94%;font:440 18px var(--sans)}
+figcaption{font:15px/1.75 var(--cn);color:var(--grey)}
+.codebox{background:#f1f2ef;margin:31px 0 26px;padding:19px 30px 30px}
+.codebox .bar,.codebox .bar span{display:flex;align-items:center;justify-content:space-between;gap:7px;font-family:var(--sans);color:var(--grey);font-size:14px}
+.codebox .bar{font:14px var(--mono);margin-bottom:23px}
+.codebox pre{font:16px/1.65 var(--mono);tab-size:4}
+.codebox .k{color:var(--blue)}.codebox .fn{color:#af4420}
+.more{display:flex;align-items:center;justify-content:space-between;margin-top:76px;padding-top:34px;border-top:1px solid var(--line)}
+
+</style><link href="../finish.css" rel="stylesheet"/><link href="../assets/mark.svg" rel="icon" type="image/svg+xml"/><script defer="" src="../script.js"></script><meta content="语句 · hyggeZ。去掉圆括号，强制要求{}。if支持在条件判断前执行一个初始化语句，;隔开" name="description"/></head><body class="go-05-page"><header class="frame" id="top"><a class="brand" href="../index.html">hyggeZ</a><nav aria-label="网站导航"><a href="../index.html">首页</a><a aria-current="page" class="active" href="../stacks.html">技术栈</a><a href="../map.html">交叉图</a><a href="../essays.html">随笔</a><a aria-label="搜索笔记" class="search" href="../search.html"><svg aria-hidden="true" class="icon" fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="21"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg></a><a class="gh" href="https://github.com/hyggeZ" rel="noopener noreferrer" target="_blank">GitHub <svg aria-hidden="true" class="icon" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24" width="16"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a></nav><button aria-controls="smallnav" aria-expanded="false" aria-label="打开导航" class="menu"><svg aria-hidden="true" class="icon" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="24"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg><svg aria-hidden="true" class="icon" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="24"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button><div hidden="" id="smallnav"><a href="../index.html">首页</a><a aria-current="page" class="active" href="../stacks.html">技术栈</a><a href="../map.html">交叉图</a><a href="../essays.html">随笔</a><a href="../search.html">搜索 <svg aria-hidden="true" class="icon" fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="18"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg></a><a class="gh" href="https://github.com/hyggeZ" rel="noopener noreferrer" target="_blank">GitHub <svg aria-hidden="true" class="icon" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24" width="16"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a></div></header><main class="lesson"><aside class="toc"><a class="back" href="../golang.html"><svg aria-hidden="true" class="icon" fill="none" height="17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="17"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg> Go 语言目录</a><ol><li class=""><a href="chapter-00.html"><em>00</em>语言结构</a></li><li class=""><a href="chapter-01.html"><em>01</em>变量声明</a></li><li class=""><a href="chapter-02.html"><em>02</em>输入输出</a></li><li class=""><a href="chapter-03.html"><em>03</em>数据类型</a></li><li class=""><a href="chapter-04.html"><em>04</em>派生数据类型</a></li><li class="now"><a aria-current="page" href="chapter-05.html"><em>05</em>语句</a></li><li class=""><a href="chapter-06.html"><em>06</em>函数</a></li><li class=""><a href="chapter-07.html"><em>07</em>结构体与方法</a></li><li class=""><a href="chapter-08.html"><em>08</em>接口</a></li><li class=""><a href="chapter-09.html"><em>09</em>协程</a></li><li class=""><a href="chapter-10.html"><em>10</em>线程安全</a></li></ol></aside><article class="lessonbody"><div class="leadnum">第五章<span></span>类型与流程</div><h1>语句</h1><div class="prosebody"><h2>1. if语句</h2>
+<div class="code-card"><div class="code-head"><span>Go</span><button aria-label="复制代码" class="copyit" type="button"><svg aria-hidden="true" class="icon" fill="none" height="17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="17"><rect height="14" rx="2" ry="2" width="14" x="8" y="8"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg><span>复制</span></button></div><pre><code class="language-go">if value, ok := myMap[1]; ok {
     // 找到了 key，value 此时可用
     fmt.Println(value)
 } else {
@@ -8,10 +32,10 @@
 }
 // 出了 else 的大括号，value 和 ok 无法访问</code></pre></div>
 <p>去掉圆括号，强制要求{}。if支持在条件判断前执行一个初始化语句，;隔开</p><p>中断式，卫语句最优</p>
-<p>（1）分支预测，提前猜测if成立与否并加载缓存，面临预测失败清空流水线的硬件损耗惩罚</p><p>（2）短路求值，&&检测前面为假就跳否，||检测前面为真就跳是</p>
+<p>（1）分支预测，提前猜测if成立与否并加载缓存，面临预测失败清空流水线的硬件损耗惩罚</p><p>（2）短路求值，&amp;&amp;检测前面为假就跳否，||检测前面为真就跳是</p>
 <h2>2. switch语句</h2><p>底层优化：（1）二分查找树，用于case数值多且分布稀疏</p><p>（2）跳转表，用于case值非常密集</p><p>每个case独立，执行完自动中断跳出，不需要写break。想继续要加fallthrough</p><p>允许一个case支持多个表达式，eg. case "Saturday", "Sunday":...</p><p>switch后面不接东西直接{}时（表示true），每个case可以写独立的布尔表达式。或者switch后的表达式也是bool类型时也可以</p>
 <h2>3. for循环</h2>
-<div class="code-card"><div class="code-head"><span>Go</span><button class="copy" type="button">复制</button></div><pre><code class="language-go">for 初始化; 条件; 操作 {
+<div class="code-card"><div class="code-head"><span>Go</span><button aria-label="复制代码" class="copyit" type="button"><svg aria-hidden="true" class="icon" fill="none" height="17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="17"><rect height="14" rx="2" ry="2" width="14" x="8" y="8"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg><span>复制</span></button></div><pre><code class="language-go">for 初始化; 条件; 操作 {
     // 循环体
 }
 
@@ -19,13 +43,13 @@ for { } // 死循环
 for true { } // 死循环
 for i := 1; true; i++ { } // 死循环</code></pre></div>
 <p>while循环</p>
-<div class="code-card"><div class="code-head"><span>Go</span><button class="copy" type="button">复制</button></div><pre><code class="language-go">i := 0
+<div class="code-card"><div class="code-head"><span>Go</span><button aria-label="复制代码" class="copyit" type="button"><svg aria-hidden="true" class="icon" fill="none" height="17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="17"><rect height="14" rx="2" ry="2" width="14" x="8" y="8"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg><span>复制</span></button></div><pre><code class="language-go">i := 0
 for i &lt;= 100 {
     // ...
     i++
 }</code></pre></div>
 <p>遍历切片</p>
-<div class="code-card"><div class="code-head"><span>Go</span><button class="copy" type="button">复制</button></div><pre><code class="language-go">var list = []string{&quot;枫枫&quot;, &quot;知道&quot;}
+<div class="code-card"><div class="code-head"><span>Go</span><button aria-label="复制代码" class="copyit" type="button"><svg aria-hidden="true" class="icon" fill="none" height="17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="17"><rect height="14" rx="2" ry="2" width="14" x="8" y="8"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg><span>复制</span></button></div><pre><code class="language-go">var list = []string{"枫枫", "知道"}
 for i := 0; i &lt; len(list); i++ {
     fmt.Println(i, list[i])
 }
@@ -33,8 +57,8 @@ for index, item := range list {
     fmt.Println(index, item)
 }</code></pre></div>
 <p>遍历map</p>
-<div class="code-card"><div class="code-head"><span>Go</span><button class="copy" type="button">复制</button></div><pre><code class="language-go">var userMap = map[string]string{&quot;name&quot;: &quot;枫枫&quot;}
+<div class="code-card"><div class="code-head"><span>Go</span><button aria-label="复制代码" class="copyit" type="button"><svg aria-hidden="true" class="icon" fill="none" height="17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="17"><rect height="14" rx="2" ry="2" width="14" x="8" y="8"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg><span>复制</span></button></div><pre><code class="language-go">var userMap = map[string]string{"name": "枫枫"}
 for key, value := range userMap {
     fmt.Println(key, value)
 }</code></pre></div>
-<p>变量是值的副本，改写不会影响原容器</p><nav class="pager"><a href=chapter-04.html>← 上一章</a><a href=chapter-06.html>下一章 →</a></nav><footer class="article-footer"><span>Go 学习笔记</span><a href="#top">返回顶部 ↑</a></footer></article></main><script src="../script.js"></script></body></html>
+<p>变量是值的副本，改写不会影响原容器</p></div><section class="more"><a class="back" href="chapter-04.html"><svg aria-hidden="true" class="icon" fill="none" height="17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="17"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg> 派生数据类型</a><a class="link" href="chapter-06.html">函数<span class="longarr"><svg fill="none" height="15" viewbox="0 0 36 15" width="36"><path d="M0 7.6h34m-6.6-6.3 6.4 6.3-6.4 6.3" stroke="currentColor" stroke-width="1.4"></path></svg></span></a></section></article></main><footer class="frame"><span>©  <em>hyggeZ</em></span><a href="#top">回到顶部 <svg aria-hidden="true" class="icon" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="16"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg></a></footer></body></html>

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>做 RAG 时，一段文字该切多长？ · hyggeZ</title><link href="styles.css" rel="stylesheet"/><style>.essay{width:984px;margin:49px auto 116px}
+.essayhead{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:0 0 42px;margin-bottom:72px}
+.essayhead h1{font:570 45px/1.55 var(--cn);letter-spacing:.022em}
+.essayhead .art{width:221px}
+.essayhead .meta{margin-bottom:20px;font-size:16px}
+.prose{width:730px;margin:auto;font:435 20.5px/2.06 var(--cn);letter-spacing:.035em;color:#2c2d2b;text-align:justify}
+.prose h2{font-size:30px;letter-spacing:.035em;margin:58px 0 24px;font-weight:600}
+.prose p+p{margin-top:25px}
+.prose blockquote{margin:42px 0 41px;color:var(--blue);font:500 26px/1.5 var(--cn);letter-spacing:.035em;padding-left:33px;border-left:2px solid}
+.essayfoot{border-top:1px solid var(--line);width:730px;display:flex;align-items:center;justify-content:space-between;padding-top:37px;margin:76px auto 0}
+.essayfoot .back{font-size:16px}
+
+</style><link href="finish.css" rel="stylesheet"/><link href="assets/mark.svg" rel="icon" type="image/svg+xml"/><script defer="" src="script.js"></script><meta content="做 RAG 时，一段文字该切多长？ · hyggeZ。用一篇 Go 笔记做一个检索实验。先把笔记拆成小段，再挑出与问题最相关的一段，交给模型回答。" name="description"/></head><body class="rag-page"><header class="frame" id="top"><a class="brand" href="index.html">hyggeZ</a><nav aria-label="网站导航"><a href="index.html">首页</a><a href="stacks.html">技术栈</a><a href="map.html">交叉图</a><a aria-current="page" class="active" href="essays.html">随笔</a><a aria-label="搜索笔记" class="search" href="search.html"><svg aria-hidden="true" class="icon" fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="21"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg></a><a class="gh" href="https://github.com/hyggeZ" rel="noopener noreferrer" target="_blank">GitHub <svg aria-hidden="true" class="icon" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24" width="16"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a></nav><button aria-controls="smallnav" aria-expanded="false" aria-label="打开导航" class="menu"><svg aria-hidden="true" class="icon" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="24"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg><svg aria-hidden="true" class="icon" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="24"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button><div hidden="" id="smallnav"><a href="index.html">首页</a><a href="stacks.html">技术栈</a><a href="map.html">交叉图</a><a aria-current="page" class="active" href="essays.html">随笔</a><a href="search.html">搜索 <svg aria-hidden="true" class="icon" fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="18"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg></a><a class="gh" href="https://github.com/hyggeZ" rel="noopener noreferrer" target="_blank">GitHub <svg aria-hidden="true" class="icon" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24" width="16"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a></div></header><main class="essay"><section class="essayhead"><div><div class="meta"><span class="kind">人工智能</span></div><h1>做 RAG 时，<wbr/>一段文字该切多长？</h1></div><div class="art red" role="img"></div></section><article class="prose">
+<p>用一篇 Go 笔记做一个检索实验。先把笔记拆成小段，再挑出与问题最相关的一段，交给模型回答。</p>
+<p>假设问题是「两个 goroutine 同时修改一个计数器，为什么结果会偏小？」取回的片段停在下面这句话。</p>
+<blockquote>两个协程可能都读到了 7。</blockquote>
+<p>这句话本身没错。可解释现象的下一句，留在了另一个片段里。</p>
+<h2>答案被切成了两半</h2>
+<p>如果按固定长度切分，切口恰好落在这个句号后，剩下的因果关系就要等另一段也被检索到，才有机会被模型读到。</p>
+<p>两个协程各自加一，再把 8 写回去。加了两次，计数器却只从 7 变成了 8。</p>
+<p>检索增强生成（RAG）把查找资料和生成答案接在一起。若检索只返回第一段，模型就看不到写回时发生的覆盖。两句话在原文里紧挨着，在检索结果里却可能相隔很远。</p>
+<h2>把小标题也带上</h2>
+<p>换一种切法。沿着小标题划分，把「为什么会丢掉一次加法」和下面的例子留在一起。此时只要命中这个片段，读到 7 和写回 8 就会一同出现。</p>
+<p>按小节切也有麻烦。碰到一整页代码和三四个例子挤在一起，我还是得往下拆。这时候，我会先遮住上下文，单独读一遍切出来的文字。</p>
+<p>只拿到这一段，我能把刚才那次加法讲明白吗？</p>
+</article><section class="essayfoot"><a class="back" href="essays.html"><svg aria-hidden="true" class="icon" fill="none" height="17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="17"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg> 全部随笔</a><a class="link" href="chapters/chapter-10.html">读一读 Go 的线程安全<span class="longarr"><svg fill="none" height="15" viewbox="0 0 36 15" width="36"><path d="M0 7.6h34m-6.6-6.3 6.4 6.3-6.4 6.3" stroke="currentColor" stroke-width="1.4"></path></svg></span></a></section></main><footer class="frame"><span>©  <em>hyggeZ</em></span><a href="#top">回到顶部 <svg aria-hidden="true" class="icon" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="16"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg></a></footer></body></html>
