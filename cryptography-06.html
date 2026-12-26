@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>摘要、分块与 HMAC · 密码学原理与实践 · hyggeZ</title><link href="styles.css" rel="stylesheet"/><style>.lesson{width:1120px;margin:89px auto 120px;display:grid;grid-template-columns:207px 740px;gap:102px;align-items:start}
+.toc{font:420 16px/1.4 var(--sans);color:var(--grey)}
+.toc .back{font-size:16px}
+.toc ol{display:flex;flex-direction:column;gap:21px;margin-top:38px;list-style:none}
+.toc li{display:flex;align-items:center;gap:22px;position:relative}
+.toc em{color:#868984;font:15px var(--sans);font-variant-numeric:tabular-nums}
+.toc li.now,.toc li.now em{color:var(--blue);font-weight:550}
+.toc li.now:before{position:absolute;content:'';width:2px;height:21px;left:-16px;background:var(--blue)}
+.leadnum{font-size:16px;letter-spacing:.08em;display:flex;gap:16px;align-items:center;color:var(--blue)}
+.leadnum span{height:1px;width:26px;background:currentColor}
+.lessonbody h1{font-size:55px;margin:16px 0 31px;letter-spacing:.06em}
+.lessonbody p{font:420 19px/2 var(--sans);color:#343733;letter-spacing:.025em;text-align:justify}
+.lessonbody h2{font-size:29px;letter-spacing:.04em;margin:52px 0 21px}
+.lessonbody code{font:16.5px var(--mono);color:var(--blue)}
+.timefig{margin:28px 0 33px;text-align:center}
+.timefig svg{width:94%;font:440 18px var(--sans)}
+figcaption{font:15px/1.75 var(--cn);color:var(--grey)}
+.codebox{background:#f1f2ef;margin:31px 0 26px;padding:19px 30px 30px}
+.codebox .bar,.codebox .bar span{display:flex;align-items:center;justify-content:space-between;gap:7px;font-family:var(--sans);color:var(--grey);font-size:14px}
+.codebox .bar{font:14px var(--mono);margin-bottom:23px}
+.codebox pre{font:16px/1.65 var(--mono);tab-size:4}
+.codebox .k{color:var(--blue)}.codebox .fn{color:#af4420}
+.more{display:flex;align-items:center;justify-content:space-between;margin-top:76px;padding-top:34px;border-top:1px solid var(--line)}
+
+</style><link href="finish.css" rel="stylesheet"/><link href="assets/mark.svg" rel="icon" type="image/svg+xml"/><script defer="" src="script.js"></script><meta content="密码学原理与实践 · 摘要、分块与 HMAC。下载页面给出一串十六进制。重新计算前先确认，摘要覆盖的是压缩包本身、解压后的某个文件，还是按某种次序拼接的文件清单。只说“对这份资料做 SHA-256”还没有定义输入字节。 分块不应改变结果 固定长度摘要把不同长度的输入映射为固定长度输出。许多" name="description"/></head><body class="crypto-01-page"><header class="frame" id="top"><a class="brand" href="index.html">hyggeZ</a><nav aria-label="网站导航"><a href="index.html">首页</a><a aria-current="page" class="active" href="stacks.html">技术栈</a><a href="map.html">交叉图</a><a href="essays.html">随笔</a><a aria-label="搜索笔记" class="search" href="search.html"><svg aria-hidden="true" class="icon" fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="21"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg></a><a class="gh" href="https://github.com/hyggeZ" rel="noopener noreferrer" target="_blank">GitHub <svg aria-hidden="true" class="icon" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24" width="16"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a></nav><button aria-controls="smallnav" aria-expanded="false" aria-label="打开导航" class="menu"><svg aria-hidden="true" class="icon" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="24"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg><svg aria-hidden="true" class="icon" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="24"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button><div hidden="" id="smallnav"><a href="index.html">首页</a><a aria-current="page" class="active" href="stacks.html">技术栈</a><a href="map.html">交叉图</a><a href="essays.html">随笔</a><a href="search.html">搜索 <svg aria-hidden="true" class="icon" fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="18"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg></a><a class="gh" href="https://github.com/hyggeZ" rel="noopener noreferrer" target="_blank">GitHub <svg aria-hidden="true" class="icon" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24" width="16"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a></div></header><main class="lesson course"><aside class="toc"><a class="back" href="cryptography.html"><svg aria-hidden="true" class="icon" fill="none" height="17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="17"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg> 密码学原理与实践目录</a><ol><li class=""><a href="cryptography-01.html"><em>01</em><span>从一份发布公告辨认安全目标</span></a></li><li class=""><a href="cryptography-02.html"><em>02</em><span>密钥、随机数和口令的生命周期</span></a></li><li class=""><a href="cryptography-03.html"><em>03</em><span>Feistel 结构和 DES 的历史接口</span></a></li><li class=""><a href="cryptography-04.html"><em>04</em><span>AES 的状态矩阵和轮变换</span></a></li><li class=""><a href="cryptography-05.html"><em>05</em><span>从分组模式到认证加密</span></a></li><li class="now"><a aria-current="page" href="cryptography-06.html"><em>06</em><span>摘要、分块与 HMAC</span></a></li><li class=""><a href="cryptography-07.html"><em>07</em><span>RSA 的正确性和消息编码</span></a></li><li class=""><a href="cryptography-08.html"><em>08</em><span>群运算、ElGamal 与承诺</span></a></li><li class=""><a href="cryptography-09.html"><em>09</em><span>签名的是哪一段字节</span></a></li><li class=""><a href="cryptography-10.html"><em>10</em><span>签名家族与一次实际验签</span></a></li><li class=""><a href="cryptography-11.html"><em>11</em><span>椭圆曲线上的点与标准接口</span></a></li><li class=""><a href="cryptography-12.html"><em>12</em><span>电子交易的双重签名与电子现金</span></a></li><li class=""><a href="cryptography-13.html"><em>13</em><span>从全员同意到门限分享</span></a></li><li class=""><a href="cryptography-14.html"><em>14</em><span>可验证份额与远程游戏</span></a></li><li class=""><a href="cryptography-15.html"><em>15</em><span>零知识证明的三个条件</span></a></li><li class=""><a href="cryptography-16.html"><em>16</em><span>承诺、挑战与响应</span></a></li><li class=""><a href="cryptography-17.html"><em>17</em><span>预分配、分发与密钥协商</span></a></li><li class=""><a href="cryptography-18.html"><em>18</em><span>Kerberos 的票据为什么分两层</span></a></li><li class=""><a href="cryptography-19.html"><em>19</em><span>证书路径、信任网与 TLS</span></a></li></ol></aside><article class="lessonbody"><div class="leadnum">密码学原理与实践 · 06<span></span>分组与消息认证</div><h1>摘要、分块与 HMAC</h1><div class="prosebody"><p>下载页面给出一串十六进制。重新计算前先确认，摘要覆盖的是压缩包本身、解压后的某个文件，还是按某种次序拼接的文件清单。只说“对这份资料做 SHA-256”还没有定义输入字节。</p>
+<h2 id="s1">分块不应改变结果</h2>
+<p>固定长度摘要把不同长度的输入映射为固定长度输出。许多迭代结构先按规则填充、编码长度，再用链值依次处理输入块。SHA-256 内部处理 512 位分组，输出 256 位，即 32 个字节，通常显示为 64 个十六进制字符。输入 abc 只有三个字节，和带换行的四字节文本不同。</p>
+<p>流式接口把开始、更新、结束分开。更新一次 abc 和先更新 a 再更新 bc 应给出同一结果。单独算两段摘要再把输出拼起来，长度和语义都已不同。下面把分块计算结果与公开的 abc 测试向量核对。需要 OpenSSL 3 的开发头文件及 libcrypto。</p>
+<p class="runhint">保存为 <code>main.cpp</code>，用 <code>g++ -std=c++17 main.cpp -o main -lcrypto</code> 编译，运行生成的程序。</p><div class="codebox"><div class="bar" title="保存为 main.cpp 后执行 g++ -std=c++17 main.cpp -o main -lcrypto">C++17<button class="copyit" type="button">复制</button></div><pre tabindex="0"><code>#include &lt;openssl/evp.h&gt;
+#include &lt;array&gt;
+#include &lt;iomanip&gt;
+#include &lt;iostream&gt;
+#include &lt;memory&gt;
+using namespace std;
+int main(){
+    unique_ptr&lt;EVP_MD_CTX,decltype(&amp;EVP_MD_CTX_free)&gt;
+        ctx(EVP_MD_CTX_new(),EVP_MD_CTX_free);
+    array&lt;unsigned char,EVP_MAX_MD_SIZE&gt; out{};
+    unsigned n=0;
+    if(!ctx || EVP_DigestInit_ex(ctx.get(),EVP_sha256(),nullptr)!=1 ||
+       EVP_DigestUpdate(ctx.get(),"a",1)!=1 ||
+       EVP_DigestUpdate(ctx.get(),"bc",2)!=1 ||
+       EVP_DigestFinal_ex(ctx.get(),out.data(),&amp;n)!=1 || n!=32)
+        return 1;
+    for(unsigned i=0;i&lt;n;++i)
+        cout&lt;&lt;hex&lt;&lt;setw(2)&lt;&lt;setfill('0')&lt;&lt;unsigned(out[i]);
+}</code></pre></div>
+<div class="codebox"><div class="bar">运行结果<button class="copyit" type="button">复制</button></div><pre tabindex="0"><code>ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad</code></pre></div>
+<p>摘要的参照值也需要可信来源。若发布者签了清单，读者先按发布公钥验签，再按清单核对每个文件的路径、长度和摘要。算法与示例可对照 <a href="https://www.rfc-editor.org/rfc/rfc6234.html">SHA 系列说明</a>。</p>
+<h2 id="s2">两方持有共享秘密时</h2>
+<p>HMAC 在标准化密钥后使用不同的内外填充值，先对内部前缀和消息求摘要，再将结果交给外层。用 B 表示底层哈希的分组字节数，处理到 B 字节的密钥记作 K′，结构为</p>
+<div class="equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>H</mi><mo stretchy="false">(</mo><mo stretchy="false">(</mo><msup><mi>K</mi><mi>′</mi></msup><mo>⊕</mo><mi>o</mi><mi>p</mi><mi>a</mi><mi>d</mi><mo stretchy="false">)</mo><mo>∥</mo><mi>H</mi><mo stretchy="false">(</mo><mo stretchy="false">(</mo><msup><mi>K</mi><mi>′</mi></msup><mo>⊕</mo><mi>i</mi><mi>p</mi><mi>a</mi><mi>d</mi><mo stretchy="false">)</mo><mo>∥</mo><mi>M</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo><mo>.</mo></mrow></math></div>
+<p>分组长度与摘要长度不同。实际应用应调用现成 HMAC 实现和验证接口，按协议确定算法和标签长度。请求方法、路径、时间、正文若分开编码，应稳定排序并确定各字段边界。共享秘密的任一方都能创建标签，第三方无法单凭标签判断是其中哪一方发出。算法定义见 <a href="https://www.rfc-editor.org/rfc/rfc2104.html">RFC 2104</a>。</p>
+</div><p class="source-note">第 4 讲 · 第 1–4、17–27、44–53 页</p><section class="more"><a class="back" href="cryptography-05.html"><svg aria-hidden="true" class="icon" fill="none" height="17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="17"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg> 从分组模式到认证加密</a><a class="link" href="cryptography-07.html">RSA 的正确性和消息编码<span class="longarr"><svg fill="none" height="15" viewbox="0 0 36 15" width="36"><path d="M0 7.6h34m-6.6-6.3 6.4 6.3-6.4 6.3" stroke="currentColor" stroke-width="1.4"></path></svg></span></a></section></article></main><footer class="frame"><span>©  <em>hyggeZ</em></span><a href="#top">回到顶部 <svg aria-hidden="true" class="icon" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="16"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg></a></footer></body></html>
