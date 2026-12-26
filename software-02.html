@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>把质量写成能检查的约定 · 软件工程 · hyggeZ</title><link href="styles.css" rel="stylesheet"/><style>.lesson{width:1120px;margin:89px auto 120px;display:grid;grid-template-columns:207px 740px;gap:102px;align-items:start}
+.toc{font:420 16px/1.4 var(--sans);color:var(--grey)}
+.toc .back{font-size:16px}
+.toc ol{display:flex;flex-direction:column;gap:21px;margin-top:38px;list-style:none}
+.toc li{display:flex;align-items:center;gap:22px;position:relative}
+.toc em{color:#868984;font:15px var(--sans);font-variant-numeric:tabular-nums}
+.toc li.now,.toc li.now em{color:var(--blue);font-weight:550}
+.toc li.now:before{position:absolute;content:'';width:2px;height:21px;left:-16px;background:var(--blue)}
+.leadnum{font-size:16px;letter-spacing:.08em;display:flex;gap:16px;align-items:center;color:var(--blue)}
+.leadnum span{height:1px;width:26px;background:currentColor}
+.lessonbody h1{font-size:55px;margin:16px 0 31px;letter-spacing:.06em}
+.lessonbody p{font:420 19px/2 var(--sans);color:#343733;letter-spacing:.025em;text-align:justify}
+.lessonbody h2{font-size:29px;letter-spacing:.04em;margin:52px 0 21px}
+.lessonbody code{font:16.5px var(--mono);color:var(--blue)}
+.timefig{margin:28px 0 33px;text-align:center}
+.timefig svg{width:94%;font:440 18px var(--sans)}
+figcaption{font:15px/1.75 var(--cn);color:var(--grey)}
+.codebox{background:#f1f2ef;margin:31px 0 26px;padding:19px 30px 30px}
+.codebox .bar,.codebox .bar span{display:flex;align-items:center;justify-content:space-between;gap:7px;font-family:var(--sans);color:var(--grey);font-size:14px}
+.codebox .bar{font:14px var(--mono);margin-bottom:23px}
+.codebox pre{font:16px/1.65 var(--mono);tab-size:4}
+.codebox .k{color:var(--blue)}.codebox .fn{color:#af4420}
+.more{display:flex;align-items:center;justify-content:space-between;margin-top:76px;padding-top:34px;border-top:1px solid var(--line)}
+
+</style><link href="finish.css" rel="stylesheet"/><link href="assets/mark.svg" rel="icon" type="image/svg+xml"/><script defer="" src="script.js"></script><meta content="软件工程 · 把质量写成能检查的约定。“运行得很稳”有两种读法。一种说过去一周从未崩溃，另一种说每位拿到凭证的人都能找到自己的座位。一个连续运行一年的程序，也可能每天稳定地发出两张相冲突的凭证。 给质量属性找到观察点 问题 属性 怎样取得证据 时段是否判对 正确性 把相邻、嵌套、跨日预约与" name="description"/></head><body class="crypto-01-page"><header class="frame" id="top"><a class="brand" href="index.html">hyggeZ</a><nav aria-label="网站导航"><a href="index.html">首页</a><a aria-current="page" class="active" href="stacks.html">技术栈</a><a href="map.html">交叉图</a><a href="essays.html">随笔</a><a aria-label="搜索笔记" class="search" href="search.html"><svg aria-hidden="true" class="icon" fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="21"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg></a><a class="gh" href="https://github.com/hyggeZ" rel="noopener noreferrer" target="_blank">GitHub <svg aria-hidden="true" class="icon" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24" width="16"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a></nav><button aria-controls="smallnav" aria-expanded="false" aria-label="打开导航" class="menu"><svg aria-hidden="true" class="icon" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="24"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg><svg aria-hidden="true" class="icon" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="24"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button><div hidden="" id="smallnav"><a href="index.html">首页</a><a aria-current="page" class="active" href="stacks.html">技术栈</a><a href="map.html">交叉图</a><a href="essays.html">随笔</a><a href="search.html">搜索 <svg aria-hidden="true" class="icon" fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="18"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg></a><a class="gh" href="https://github.com/hyggeZ" rel="noopener noreferrer" target="_blank">GitHub <svg aria-hidden="true" class="icon" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24" width="16"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a></div></header><main class="lesson course"><aside class="toc"><a class="back" href="software.html"><svg aria-hidden="true" class="icon" fill="none" height="17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="17"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg> 软件工程目录</a><ol><li class=""><a href="software-01.html"><em>01</em><span>一段程序离交付还有多远</span></a></li><li class="now"><a aria-current="page" href="software-02.html"><em>02</em><span>把质量写成能检查的约定</span></a></li><li class=""><a href="software-03.html"><em>03</em><span>瀑布、增量、迭代与螺旋</span></a></li><li class=""><a href="software-04.html"><em>04</em><span>一次迭代里的 Scrum、XP 和测试驱动</span></a></li><li class=""><a href="software-05.html"><em>05</em><span>从一句愿望到可验收的需求</span></a></li><li class=""><a href="software-06.html"><em>06</em><span>访谈、观察与用例边界</span></a></li><li class=""><a href="software-07.html"><em>07</em><span>对象、消息与一条用例的顺序图</span></a></li><li class=""><a href="software-08.html"><em>08</em><span>从消息推到类图与对象图</span></a></li><li class=""><a href="software-09.html"><em>09</em><span>状态机与跨模型评审</span></a></li><li class=""><a href="software-10.html"><em>10</em><span>模块边界应该画在哪里</span></a></li><li class=""><a href="software-11.html"><em>11</em><span>构件、连接子与部署视图</span></a></li><li class=""><a href="software-12.html"><em>12</em><span>六种架构风格与一次取舍</span></a></li><li class=""><a href="software-13.html"><em>13</em><span>用例实现、活动图和类设计</span></a></li><li class=""><a href="software-14.html"><em>14</em><span>持久化与并发预约</span></a></li><li class=""><a href="software-15.html"><em>15</em><span>故障从哪一层暴露</span></a></li><li class=""><a href="software-16.html"><em>16</em><span>白盒测试与基本路径</span></a></li><li class=""><a href="software-17.html"><em>17</em><span>黑盒、边界与决策表</span></a></li><li class=""><a href="software-18.html"><em>18</em><span>维护、逻辑老化与再工程</span></a></li></ol></aside><article class="lessonbody"><div class="leadnum">软件工程 · 02<span></span>工程与过程</div><h1>把质量写成能检查的约定</h1><div class="prosebody"><p>“运行得很稳”有两种读法。一种说过去一周从未崩溃，另一种说每位拿到凭证的人都能找到自己的座位。一个连续运行一年的程序，也可能每天稳定地发出两张相冲突的凭证。</p>
+<h2 id="s1">给质量属性找到观察点</h2>
+<div class="tabwrap"><table>
+<thead>
+<tr>
+<th>问题</th>
+<th>属性</th>
+<th>怎样取得证据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>时段是否判对</td>
+<td>正确性</td>
+<td>把相邻、嵌套、跨日预约与规格逐项比较</td>
+</tr>
+<tr>
+<td>连续服务时少失败吗</td>
+<td>可靠性与持续服务能力</td>
+<td>记录任务失败次数、恢复时间与降级结果</td>
+</tr>
+<tr>
+<td>坏数据会怎样</td>
+<td>健壮性</td>
+<td>输入反向区间、过长字段和缺失编号</td>
+</tr>
+<tr>
+<td>高峰会卡吗</td>
+<td>资源效率</td>
+<td>给定机器、并发、数据量，记录延时分位数和内存</td>
+</tr>
+<tr>
+<td>容易用吗</td>
+<td>易用性、可理解性</td>
+<td>观察新读者首次独立完成预约所用步骤</td>
+</tr>
+<tr>
+<td>环境变化怎么办</td>
+<td>可移植、互操作、可复用、可维护</td>
+<td>换存储实现，重放接口样例，统计受影响的模块</td>
+</tr>
+</tbody>
+</table></div>
+<p>误开设备可能造成人身或财物损害，属于系统安全的关注点。越权查看他人预约属于信息安全的关注点。可信程度取决于论证与证据，例如故障记录是否覆盖高峰、审查是否独立。一个综合分数会掩盖某一项不可接受的失误。</p>
+<p>假设一天受理 10000 次，有 8 次返回未知结果。按这一定义，成功或明确拒绝的比例为 99.92%。若 8 次全是唯一一次开馆高峰的前 8 位读者，日均数字就遮住了问题。应同时分时段、按请求类型报告，并写明重试计数规则。</p>
+<h2 id="s2">软件危机为何随规模放大</h2>
+<p>大型系统的成本超支、延期、失效和维护困难有共同原因。需求要经过许多人解释，每次改变都可能产生额外协调。若每对成员都直接同步，n 人最多有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>n</mi><mo stretchy="false">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mo>/</mo><mn>2</mn></mrow></math> 对沟通关系，5 人是 10 对，10 人变成 45 对。这个上界说明加人会增加解释和集成工作，并不能直接预测工期。</p>
+<p>早期个人开发、结构化方法、面向对象与构件复用、网络化协作、自动交付各自解决了一部分问题。软件工程把过程、方法和工具结合起来。过程规定何时评审，方法教人怎样找遗漏，CASE 工具维护模型和检查引用。只装一个画图工具，不会自动发现“预约成功后停电”的分支。</p>
+<h2 id="s3">八个原则怎样落地</h2>
+<p>先抽象出座位和时间段，用模型检验重叠规则。分而治之把接单、分配、通知分开，模块化给它们稳定接口，信息隐藏把区间存法留在分配模块内部。关注点分离使页面语言不会影响规则。复用日期库并验证其约定。双向追踪让人从需求找到测试，也能从某条限制追回提出它的业务原因。最后用工具在提交时重跑测试并报告失效引用。</p>
+</div><p class="source-note">SE1.2 · 第 46–50 页；SE2 · 第 1–65 页</p><section class="more"><a class="back" href="software-01.html"><svg aria-hidden="true" class="icon" fill="none" height="17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="17"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg> 一段程序离交付还有多远</a><a class="link" href="software-03.html">瀑布、增量、迭代与螺旋<span class="longarr"><svg fill="none" height="15" viewbox="0 0 36 15" width="36"><path d="M0 7.6h34m-6.6-6.3 6.4 6.3-6.4 6.3" stroke="currentColor" stroke-width="1.4"></path></svg></span></a></section></article></main><footer class="frame"><span>©  <em>hyggeZ</em></span><a href="#top">回到顶部 <svg aria-hidden="true" class="icon" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="16"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg></a></footer></body></html>

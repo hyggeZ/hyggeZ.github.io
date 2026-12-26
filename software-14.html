@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>持久化与并发预约 · 软件工程 · hyggeZ</title><link href="styles.css" rel="stylesheet"/><style>.lesson{width:1120px;margin:89px auto 120px;display:grid;grid-template-columns:207px 740px;gap:102px;align-items:start}
+.toc{font:420 16px/1.4 var(--sans);color:var(--grey)}
+.toc .back{font-size:16px}
+.toc ol{display:flex;flex-direction:column;gap:21px;margin-top:38px;list-style:none}
+.toc li{display:flex;align-items:center;gap:22px;position:relative}
+.toc em{color:#868984;font:15px var(--sans);font-variant-numeric:tabular-nums}
+.toc li.now,.toc li.now em{color:var(--blue);font-weight:550}
+.toc li.now:before{position:absolute;content:'';width:2px;height:21px;left:-16px;background:var(--blue)}
+.leadnum{font-size:16px;letter-spacing:.08em;display:flex;gap:16px;align-items:center;color:var(--blue)}
+.leadnum span{height:1px;width:26px;background:currentColor}
+.lessonbody h1{font-size:55px;margin:16px 0 31px;letter-spacing:.06em}
+.lessonbody p{font:420 19px/2 var(--sans);color:#343733;letter-spacing:.025em;text-align:justify}
+.lessonbody h2{font-size:29px;letter-spacing:.04em;margin:52px 0 21px}
+.lessonbody code{font:16.5px var(--mono);color:var(--blue)}
+.timefig{margin:28px 0 33px;text-align:center}
+.timefig svg{width:94%;font:440 18px var(--sans)}
+figcaption{font:15px/1.75 var(--cn);color:var(--grey)}
+.codebox{background:#f1f2ef;margin:31px 0 26px;padding:19px 30px 30px}
+.codebox .bar,.codebox .bar span{display:flex;align-items:center;justify-content:space-between;gap:7px;font-family:var(--sans);color:var(--grey);font-size:14px}
+.codebox .bar{font:14px var(--mono);margin-bottom:23px}
+.codebox pre{font:16px/1.65 var(--mono);tab-size:4}
+.codebox .k{color:var(--blue)}.codebox .fn{color:#af4420}
+.more{display:flex;align-items:center;justify-content:space-between;margin-top:76px;padding-top:34px;border-top:1px solid var(--line)}
+
+</style><link href="finish.css" rel="stylesheet"/><link href="assets/mark.svg" rel="icon" type="image/svg+xml"/><script defer="" src="script.js"></script><meta content="软件工程 · 持久化与并发预约。一条预约在程序退出后仍要存在，提交页的高亮选区通常不用。先把事实、可重算的派生值和短时交互状态分开，再决定持久数据的组织方式。 从关系画到表 概念 映射示例 必须保留的含义 读者与独立设置一对一 设置表以读者编号作主键兼外键 同一读者至多一条，必有一条还需额" name="description"/></head><body class="crypto-01-page"><header class="frame" id="top"><a class="brand" href="index.html">hyggeZ</a><nav aria-label="网站导航"><a href="index.html">首页</a><a aria-current="page" class="active" href="stacks.html">技术栈</a><a href="map.html">交叉图</a><a href="essays.html">随笔</a><a aria-label="搜索笔记" class="search" href="search.html"><svg aria-hidden="true" class="icon" fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="21"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg></a><a class="gh" href="https://github.com/hyggeZ" rel="noopener noreferrer" target="_blank">GitHub <svg aria-hidden="true" class="icon" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24" width="16"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a></nav><button aria-controls="smallnav" aria-expanded="false" aria-label="打开导航" class="menu"><svg aria-hidden="true" class="icon" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="24"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg><svg aria-hidden="true" class="icon" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="24"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button><div hidden="" id="smallnav"><a href="index.html">首页</a><a aria-current="page" class="active" href="stacks.html">技术栈</a><a href="map.html">交叉图</a><a href="essays.html">随笔</a><a href="search.html">搜索 <svg aria-hidden="true" class="icon" fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="18"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg></a><a class="gh" href="https://github.com/hyggeZ" rel="noopener noreferrer" target="_blank">GitHub <svg aria-hidden="true" class="icon" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24" width="16"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a></div></header><main class="lesson course"><aside class="toc"><a class="back" href="software.html"><svg aria-hidden="true" class="icon" fill="none" height="17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="17"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg> 软件工程目录</a><ol><li class=""><a href="software-01.html"><em>01</em><span>一段程序离交付还有多远</span></a></li><li class=""><a href="software-02.html"><em>02</em><span>把质量写成能检查的约定</span></a></li><li class=""><a href="software-03.html"><em>03</em><span>瀑布、增量、迭代与螺旋</span></a></li><li class=""><a href="software-04.html"><em>04</em><span>一次迭代里的 Scrum、XP 和测试驱动</span></a></li><li class=""><a href="software-05.html"><em>05</em><span>从一句愿望到可验收的需求</span></a></li><li class=""><a href="software-06.html"><em>06</em><span>访谈、观察与用例边界</span></a></li><li class=""><a href="software-07.html"><em>07</em><span>对象、消息与一条用例的顺序图</span></a></li><li class=""><a href="software-08.html"><em>08</em><span>从消息推到类图与对象图</span></a></li><li class=""><a href="software-09.html"><em>09</em><span>状态机与跨模型评审</span></a></li><li class=""><a href="software-10.html"><em>10</em><span>模块边界应该画在哪里</span></a></li><li class=""><a href="software-11.html"><em>11</em><span>构件、连接子与部署视图</span></a></li><li class=""><a href="software-12.html"><em>12</em><span>六种架构风格与一次取舍</span></a></li><li class=""><a href="software-13.html"><em>13</em><span>用例实现、活动图和类设计</span></a></li><li class="now"><a aria-current="page" href="software-14.html"><em>14</em><span>持久化与并发预约</span></a></li><li class=""><a href="software-15.html"><em>15</em><span>故障从哪一层暴露</span></a></li><li class=""><a href="software-16.html"><em>16</em><span>白盒测试与基本路径</span></a></li><li class=""><a href="software-17.html"><em>17</em><span>黑盒、边界与决策表</span></a></li><li class=""><a href="software-18.html"><em>18</em><span>维护、逻辑老化与再工程</span></a></li></ol></aside><article class="lessonbody"><div class="leadnum">软件工程 · 14<span></span>从架构到实现</div><h1>持久化与并发预约</h1><div class="prosebody"><p>一条预约在程序退出后仍要存在，提交页的高亮选区通常不用。先把事实、可重算的派生值和短时交互状态分开，再决定持久数据的组织方式。</p>
+<h2 id="s1">从关系画到表</h2>
+<div class="tabwrap"><table>
+<thead>
+<tr>
+<th>概念</th>
+<th>映射示例</th>
+<th>必须保留的含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>读者与独立设置一对一</td>
+<td>设置表以读者编号作主键兼外键</td>
+<td>同一读者至多一条，必有一条还需额外保证</td>
+</tr>
+<tr>
+<td>读者和预约一对多</td>
+<td>预约表存非空读者外键</td>
+<td>取消不能误删历史所属人</td>
+</tr>
+<tr>
+<td>座位与设施多对多</td>
+<td>中间表以两端编号为联合主键</td>
+<td>同一配对不能重复，可附安装时间</td>
+</tr>
+<tr>
+<td>一般类型与专门类型</td>
+<td>单表加类别，或基表与子表共享键</td>
+<td>前者要管不适用字段，后者要管连接和子类一致性</td>
+</tr>
+</tbody>
+</table></div>
+<p>还可以每个具体类单独存表，减少读取单一类型的连接，但公共字段定义和跨类型查询更麻烦。给每项持久事实列出创建、读取、更新、删除的入口，约定删除是状态变化还是实际移除，并按查询路径选索引。</p>
+<h2 id="s2">一个能复现的并发反例</h2>
+<p>初始无记录。A 查看 [8,10)，B 查看 [9,11)，两次查询都得空。两次插入的起止组合不同，即便建立 <code>(seat,start,end)</code> 唯一键也不会冲突。把查询和写入简单包进允许这种交错的事务里，问题仍可能存在。</p>
+<p>若馆方明确只允许整点，能把区间拆成一组小时格。A 要 8 和 9，B 要 9 和 10，两者交集必含 9。令每个有效小时格只能被占一次。</p>
+<div class="codebox"><div class="bar">SQL<button class="copyit" type="button">复制</button></div><pre tabindex="0"><code>CREATE TABLE occupied (
+    seat_id INTEGER NOT NULL,
+    day_no INTEGER NOT NULL,
+    hour_no INTEGER NOT NULL CHECK (hour_no BETWEEN 0 AND 23),
+    booking_id INTEGER NOT NULL,
+    PRIMARY KEY (seat_id, day_no, hour_no)
+);</code></pre></div>
+<p>在同一事务内写订单及全部小时格，任一格插入失败就回滚整笔，不可忽略重复继续提交。取消时转移订单状态并释放这些格，历史留在订单表。若支持任意分钟，整点拆分已不符合规格。可以让所有写入者在同一事务中先独占相应座位记录，再按当前有效数据重查并写入。要明确数据库的读可见性与锁语义，批量占多座位还应有稳定的加锁顺序。</p>
+<h2 id="s3">子系统如何交付</h2>
+<p>给预约子系统定义接单、取消、查询三项外部操作，再细分规则、事务仓库、待发事件。用顺序图走一次重复提交，类图看谁掌握请求标识，状态图看处理中、已完成、失败后可重试三者如何区分。同一标识若带不同内容应明确拒绝。把这些决定与部署、表结构、升级脚本放进同一版本，由需求方、设计者、实现者和测试者共同走查。最终要能回答一个具体问题，崩溃恢复后会不会出现只有一半小时格的订单。</p>
+</div><p class="source-note">SE10 · 第 78–129 页</p><section class="more"><a class="back" href="software-13.html"><svg aria-hidden="true" class="icon" fill="none" height="17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="17"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg> 用例实现、活动图和类设计</a><a class="link" href="software-15.html">故障从哪一层暴露<span class="longarr"><svg fill="none" height="15" viewbox="0 0 36 15" width="36"><path d="M0 7.6h34m-6.6-6.3 6.4 6.3-6.4 6.3" stroke="currentColor" stroke-width="1.4"></path></svg></span></a></section></article></main><footer class="frame"><span>©  <em>hyggeZ</em></span><a href="#top">回到顶部 <svg aria-hidden="true" class="icon" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="16"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg></a></footer></body></html>

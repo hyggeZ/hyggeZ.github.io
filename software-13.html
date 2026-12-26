@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>用例实现、活动图和类设计 · 软件工程 · hyggeZ</title><link href="styles.css" rel="stylesheet"/><style>.lesson{width:1120px;margin:89px auto 120px;display:grid;grid-template-columns:207px 740px;gap:102px;align-items:start}
+.toc{font:420 16px/1.4 var(--sans);color:var(--grey)}
+.toc .back{font-size:16px}
+.toc ol{display:flex;flex-direction:column;gap:21px;margin-top:38px;list-style:none}
+.toc li{display:flex;align-items:center;gap:22px;position:relative}
+.toc em{color:#868984;font:15px var(--sans);font-variant-numeric:tabular-nums}
+.toc li.now,.toc li.now em{color:var(--blue);font-weight:550}
+.toc li.now:before{position:absolute;content:'';width:2px;height:21px;left:-16px;background:var(--blue)}
+.leadnum{font-size:16px;letter-spacing:.08em;display:flex;gap:16px;align-items:center;color:var(--blue)}
+.leadnum span{height:1px;width:26px;background:currentColor}
+.lessonbody h1{font-size:55px;margin:16px 0 31px;letter-spacing:.06em}
+.lessonbody p{font:420 19px/2 var(--sans);color:#343733;letter-spacing:.025em;text-align:justify}
+.lessonbody h2{font-size:29px;letter-spacing:.04em;margin:52px 0 21px}
+.lessonbody code{font:16.5px var(--mono);color:var(--blue)}
+.timefig{margin:28px 0 33px;text-align:center}
+.timefig svg{width:94%;font:440 18px var(--sans)}
+figcaption{font:15px/1.75 var(--cn);color:var(--grey)}
+.codebox{background:#f1f2ef;margin:31px 0 26px;padding:19px 30px 30px}
+.codebox .bar,.codebox .bar span{display:flex;align-items:center;justify-content:space-between;gap:7px;font-family:var(--sans);color:var(--grey);font-size:14px}
+.codebox .bar{font:14px var(--mono);margin-bottom:23px}
+.codebox pre{font:16px/1.65 var(--mono);tab-size:4}
+.codebox .k{color:var(--blue)}.codebox .fn{color:#af4420}
+.more{display:flex;align-items:center;justify-content:space-between;margin-top:76px;padding-top:34px;border-top:1px solid var(--line)}
+
+</style><link href="finish.css" rel="stylesheet"/><link href="assets/mark.svg" rel="icon" type="image/svg+xml"/><script defer="" src="script.js"></script><meta content="软件工程 · 用例实现、活动图和类设计。分析阶段的“预约簿”在设计时可能拆成协调事务的服务、表达业务含义的值对象和访问持久数据的仓库。拆完后再用原用例重放一次，能检验每一条消息是否真的找到了归宿。 活动图与顺序图各画一次 顺序图沿参与者画消息。活动图沿控制流和对象流画动作。把读者、预约服务" name="description"/></head><body class="crypto-01-page"><header class="frame" id="top"><a class="brand" href="index.html">hyggeZ</a><nav aria-label="网站导航"><a href="index.html">首页</a><a aria-current="page" class="active" href="stacks.html">技术栈</a><a href="map.html">交叉图</a><a href="essays.html">随笔</a><a aria-label="搜索笔记" class="search" href="search.html"><svg aria-hidden="true" class="icon" fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="21"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg></a><a class="gh" href="https://github.com/hyggeZ" rel="noopener noreferrer" target="_blank">GitHub <svg aria-hidden="true" class="icon" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24" width="16"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a></nav><button aria-controls="smallnav" aria-expanded="false" aria-label="打开导航" class="menu"><svg aria-hidden="true" class="icon" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="24"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg><svg aria-hidden="true" class="icon" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="24"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button><div hidden="" id="smallnav"><a href="index.html">首页</a><a aria-current="page" class="active" href="stacks.html">技术栈</a><a href="map.html">交叉图</a><a href="essays.html">随笔</a><a href="search.html">搜索 <svg aria-hidden="true" class="icon" fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="18"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg></a><a class="gh" href="https://github.com/hyggeZ" rel="noopener noreferrer" target="_blank">GitHub <svg aria-hidden="true" class="icon" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24" width="16"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a></div></header><main class="lesson course"><aside class="toc"><a class="back" href="software.html"><svg aria-hidden="true" class="icon" fill="none" height="17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="17"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg> 软件工程目录</a><ol><li class=""><a href="software-01.html"><em>01</em><span>一段程序离交付还有多远</span></a></li><li class=""><a href="software-02.html"><em>02</em><span>把质量写成能检查的约定</span></a></li><li class=""><a href="software-03.html"><em>03</em><span>瀑布、增量、迭代与螺旋</span></a></li><li class=""><a href="software-04.html"><em>04</em><span>一次迭代里的 Scrum、XP 和测试驱动</span></a></li><li class=""><a href="software-05.html"><em>05</em><span>从一句愿望到可验收的需求</span></a></li><li class=""><a href="software-06.html"><em>06</em><span>访谈、观察与用例边界</span></a></li><li class=""><a href="software-07.html"><em>07</em><span>对象、消息与一条用例的顺序图</span></a></li><li class=""><a href="software-08.html"><em>08</em><span>从消息推到类图与对象图</span></a></li><li class=""><a href="software-09.html"><em>09</em><span>状态机与跨模型评审</span></a></li><li class=""><a href="software-10.html"><em>10</em><span>模块边界应该画在哪里</span></a></li><li class=""><a href="software-11.html"><em>11</em><span>构件、连接子与部署视图</span></a></li><li class=""><a href="software-12.html"><em>12</em><span>六种架构风格与一次取舍</span></a></li><li class="now"><a aria-current="page" href="software-13.html"><em>13</em><span>用例实现、活动图和类设计</span></a></li><li class=""><a href="software-14.html"><em>14</em><span>持久化与并发预约</span></a></li><li class=""><a href="software-15.html"><em>15</em><span>故障从哪一层暴露</span></a></li><li class=""><a href="software-16.html"><em>16</em><span>白盒测试与基本路径</span></a></li><li class=""><a href="software-17.html"><em>17</em><span>黑盒、边界与决策表</span></a></li><li class=""><a href="software-18.html"><em>18</em><span>维护、逻辑老化与再工程</span></a></li></ol></aside><article class="lessonbody"><div class="leadnum">软件工程 · 13<span></span>从架构到实现</div><h1>用例实现、活动图和类设计</h1><div class="prosebody"><p>分析阶段的“预约簿”在设计时可能拆成协调事务的服务、表达业务含义的值对象和访问持久数据的仓库。拆完后再用原用例重放一次，能检验每一条消息是否真的找到了归宿。</p>
+<h2 id="s1">活动图与顺序图各画一次</h2>
+<p>顺序图沿参与者画消息。活动图沿控制流和对象流画动作。把读者、预约服务、存储分别放在三条泳道里。由读者提交，服务做格式校验，判定节点分出合法和不合法两路。不合法直接展示原因。合法时进入存储尝试确认，再按成功或冲突选择回执。菱形分支写出互斥条件，合并节点接收任一路。粗横线分叉可以启动多个并行动作，汇合则等待需要的分支都到达。</p>
+<p>若把成功和冲突两个互斥分支送入要求全部到达的汇合点，流程将一直等待。提醒又可能在后台异步完成，把它放进用户响应前必须结束的汇合也会改变 R2。画图时区分结束一条流和结束整项活动。</p>
+<h2 id="s2">从关联到成员</h2>
+<p>设计类要决定可见性、方向、多重性和生命周期。预约保留不可随意改写的座位编号，是否还要保留一个指回所有预约的集合，取决于查询和更新方式。双向引用要求两边一起维护，跨库查询时又未必值得常驻内存。构造函数建立合法状态，析构或资源管理对象处理清理，复制和移动要符合实体身份的要求。</p>
+<p class="runhint">保存为 <code>main.cpp</code>，用 <code>g++ -std=c++17 main.cpp -o main</code> 编译，运行生成的程序。</p><div class="codebox"><div class="bar" title="保存为 main.cpp 后执行 g++ -std=c++17 main.cpp -o main">C++17<button class="copyit" type="button">复制</button></div><pre tabindex="0"><code>#include &lt;iostream&gt;
+#include &lt;stdexcept&gt;
+using namespace std;
+
+class Period {
+    int lo, hi;
+public:
+    Period(int a,int b):lo(a),hi(b) {
+        if(a&lt;0 || b&gt;1440 || a&gt;=b) throw invalid_argument("period");
+    }
+    bool overlaps(const Period&amp; x) const {
+        return lo&lt;x.hi &amp;&amp; x.lo&lt;hi;
+    }
+};
+int main() {
+    Period a(480,600);
+    cout &lt;&lt; a.overlaps(Period(540,610)) &lt;&lt; ' ';
+    try { Period bad(600,600); }
+    catch(const invalid_argument&amp; e) { cout &lt;&lt; e.what(); }
+}</code></pre></div>
+<div class="codebox"><div class="bar">运行结果<button class="copyit" type="button">复制</button></div><pre tabindex="0"><code>1 period</code></pre></div>
+<p>这里把输入域缩到同一自然日的分钟数。两个合法区间若不相交，只能是第一段结束不晚于第二段开始，或反过来。对这个“或”取反，得到代码的两个严格不等式。对象构造失败时不会留下零长度区间。跨日情形需要更宽的时间表示，不能简单对 1440 取模。</p>
+<h2 id="s3">评审一条操作</h2>
+<p>逐项核对访问权限、参数类型、返回值、错误、状态变化和外部副作用。几种通知渠道共享同一发送协议，可以提取接口。若一个操作同时做规则判定、写库和拼界面文本，按依赖拆开。若拆出的两个操作必须依次调用才不会产生非法的中间状态，考虑重新合并为一个对外操作。拿异常路径重放类图与对象状态图，直至实现者无须猜测关键语义。</p>
+</div><p class="source-note">SE10 · 第 1–77 页</p><section class="more"><a class="back" href="software-12.html"><svg aria-hidden="true" class="icon" fill="none" height="17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="17"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg> 六种架构风格与一次取舍</a><a class="link" href="software-14.html">持久化与并发预约<span class="longarr"><svg fill="none" height="15" viewbox="0 0 36 15" width="36"><path d="M0 7.6h34m-6.6-6.3 6.4 6.3-6.4 6.3" stroke="currentColor" stroke-width="1.4"></path></svg></span></a></section></article></main><footer class="frame"><span>©  <em>hyggeZ</em></span><a href="#top">回到顶部 <svg aria-hidden="true" class="icon" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="16"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg></a></footer></body></html>
