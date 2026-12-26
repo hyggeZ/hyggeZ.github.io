@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>非阻塞赋值与逐拍自检 · 数字设计 · hyggeZ</title><link href="styles.css" rel="stylesheet"/><style>.lesson{width:1120px;margin:89px auto 120px;display:grid;grid-template-columns:207px 740px;gap:102px;align-items:start}
+.toc{font:420 16px/1.4 var(--sans);color:var(--grey)}
+.toc .back{font-size:16px}
+.toc ol{display:flex;flex-direction:column;gap:21px;margin-top:38px;list-style:none}
+.toc li{display:flex;align-items:center;gap:22px;position:relative}
+.toc em{color:#868984;font:15px var(--sans);font-variant-numeric:tabular-nums}
+.toc li.now,.toc li.now em{color:var(--blue);font-weight:550}
+.toc li.now:before{position:absolute;content:'';width:2px;height:21px;left:-16px;background:var(--blue)}
+.leadnum{font-size:16px;letter-spacing:.08em;display:flex;gap:16px;align-items:center;color:var(--blue)}
+.leadnum span{height:1px;width:26px;background:currentColor}
+.lessonbody h1{font-size:55px;margin:16px 0 31px;letter-spacing:.06em}
+.lessonbody p{font:420 19px/2 var(--sans);color:#343733;letter-spacing:.025em;text-align:justify}
+.lessonbody h2{font-size:29px;letter-spacing:.04em;margin:52px 0 21px}
+.lessonbody code{font:16.5px var(--mono);color:var(--blue)}
+.timefig{margin:28px 0 33px;text-align:center}
+.timefig svg{width:94%;font:440 18px var(--sans)}
+figcaption{font:15px/1.75 var(--cn);color:var(--grey)}
+.codebox{background:#f1f2ef;margin:31px 0 26px;padding:19px 30px 30px}
+.codebox .bar,.codebox .bar span{display:flex;align-items:center;justify-content:space-between;gap:7px;font-family:var(--sans);color:var(--grey);font-size:14px}
+.codebox .bar{font:14px var(--mono);margin-bottom:23px}
+.codebox pre{font:16px/1.65 var(--mono);tab-size:4}
+.codebox .k{color:var(--blue)}.codebox .fn{color:#af4420}
+.more{display:flex;align-items:center;justify-content:space-between;margin-top:76px;padding-top:34px;border-top:1px solid var(--line)}
+
+</style><link href="finish.css" rel="stylesheet"/><link href="assets/mark.svg" rel="icon" type="image/svg+xml"/><script defer="" src="script.js"></script><meta content="数字设计 · 非阻塞赋值与逐拍自检。把两只 D 触发器串起来，希望第一拍收进一个 1，第二拍才从末端送出。若程序里先写第一级再读它，第二级到底看到哪个值？ 同一个沿读旧值 在时钟触发的过程里，非阻塞赋值先对右侧求值，把左侧更新排到稍后的事件区域。于是两个寄存器都从边沿前的状态计算下一状态。" name="description"/></head><body class="crypto-01-page"><header class="frame" id="top"><a class="brand" href="index.html">hyggeZ</a><nav aria-label="网站导航"><a href="index.html">首页</a><a aria-current="page" class="active" href="stacks.html">技术栈</a><a href="map.html">交叉图</a><a href="essays.html">随笔</a><a aria-label="搜索笔记" class="search" href="search.html"><svg aria-hidden="true" class="icon" fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="21"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg></a><a class="gh" href="https://github.com/hyggeZ" rel="noopener noreferrer" target="_blank">GitHub <svg aria-hidden="true" class="icon" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24" width="16"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a></nav><button aria-controls="smallnav" aria-expanded="false" aria-label="打开导航" class="menu"><svg aria-hidden="true" class="icon" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="24"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg><svg aria-hidden="true" class="icon" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="24"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button><div hidden="" id="smallnav"><a href="index.html">首页</a><a aria-current="page" class="active" href="stacks.html">技术栈</a><a href="map.html">交叉图</a><a href="essays.html">随笔</a><a href="search.html">搜索 <svg aria-hidden="true" class="icon" fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="18"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg></a><a class="gh" href="https://github.com/hyggeZ" rel="noopener noreferrer" target="_blank">GitHub <svg aria-hidden="true" class="icon" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24" width="16"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a></div></header><main class="lesson course"><aside class="toc"><a class="back" href="digital.html"><svg aria-hidden="true" class="icon" fill="none" height="17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="17"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg> 数字设计目录</a><ol><li class=""><a href="digital-01.html"><em>01</em><span>晶体管怎样组成逻辑门</span></a></li><li class=""><a href="digital-02.html"><em>02</em><span>布尔代数、最小项与最大项</span></a></li><li class=""><a href="digital-03.html"><em>03</em><span>卡诺图、无关项和高阻态</span></a></li><li class=""><a href="digital-04.html"><em>04</em><span>编码、译码与多路选择</span></a></li><li class=""><a href="digital-05.html"><em>05</em><span>加减法、比较与标志位</span></a></li><li class=""><a href="digital-06.html"><em>06</em><span>关键路径、最短路径与毛刺</span></a></li><li class=""><a href="digital-07.html"><em>07</em><span>SystemVerilog 的位宽与组合建模</span></a></li><li class=""><a href="digital-08.html"><em>08</em><span>用 512 组输入做自检</span></a></li><li class=""><a href="digital-09.html"><em>09</em><span>FPGA 从逻辑表达式到布线</span></a></li><li class=""><a href="digital-10.html"><em>10</em><span>从双稳态到边沿触发</span></a></li><li class=""><a href="digital-11.html"><em>11</em><span>同步规则与两条时间约束</span></a></li><li class="now"><a aria-current="page" href="digital-12.html"><em>12</em><span>非阻塞赋值与逐拍自检</span></a></li><li class=""><a href="digital-13.html"><em>13</em><span>计数、移位、同步与边沿</span></a></li><li class=""><a href="digital-14.html"><em>14</em><span>Moore 与 Mealy 状态机</span></a></li><li class=""><a href="digital-15.html"><em>15</em><span>存储阵列与寄存器文件</span></a></li><li class=""><a href="digital-16.html"><em>16</em><span>UART 从起始沿到回环</span></a></li><li class=""><a href="digital-17.html"><em>17</em><span>指令字、字节序与执行语义</span></a></li><li class=""><a href="digital-18.html"><em>18</em><span>用 C++ 写一个小型指令解释器</span></a></li><li class=""><a href="digital-19.html"><em>19</em><span>单周期、多周期与流水线</span></a></li><li class=""><a href="digital-20.html"><em>20</em><span>从处理器核到 SoC 验证</span></a></li></ol></aside><article class="lessonbody"><div class="leadnum">数字设计 · 12<span></span>时序逻辑</div><h1>非阻塞赋值与逐拍自检</h1><div class="prosebody"><p>把两只 D 触发器串起来，希望第一拍收进一个 1，第二拍才从末端送出。若程序里先写第一级再读它，第二级到底看到哪个值？</p>
+<h2 id="s1">同一个沿读旧值</h2>
+<p>在时钟触发的过程里，非阻塞赋值先对右侧求值，把左侧更新排到稍后的事件区域。于是两个寄存器都从边沿前的状态计算下一状态。若改用阻塞赋值依次执行，第二行会立刻看到第一行的新值。若拆到两个并发过程里再用阻塞，执行顺序还可能引起仿真竞争。</p>
+<p>下面模块使用同步高有效复位，复位优先于使能。两级一起停住时，延迟按实际接收数据的有效边沿计数。</p>
+<div class="codebox"><div class="bar">SystemVerilog<button class="copyit" type="button">复制</button></div><pre tabindex="0"><code>module delay2(input logic clk,rst,en,d,
+              output logic q);
+    logic stage;
+    always_ff @(posedge clk) begin
+        if (rst) begin
+            stage &lt;= 1'b0;
+            q &lt;= 1'b0;
+        end else if (en) begin
+            stage &lt;= d;
+            q &lt;= stage;
+        end
+    end
+endmodule</code></pre></div>
+<p>复位后连续输入 (en,d) 为 (1,1)、(0,0)、(1,0)、(1,0)，每个有效沿后 (stage,q) 分别为 10、10、01、00。时序块里使能不成立时没有赋值，表示触发器保持。组合块里同样缺少分支却可能引入意外的存储。</p>
+<h2 id="s2">把测试的写入与观察错开</h2>
+<p>测试台在下降沿改变输入，下一上升沿让设计采样，再等到后面的下降沿读取，避开同一上升沿的更新竞争。下面是一份可和 delay2 单独编译的测试台，仿真顶层为 tb_delay。时钟每 5 个仿真单位翻转，完整周期为 10。</p>
+<div class="codebox"><div class="bar">SystemVerilog<button class="copyit" type="button">复制</button></div><pre tabindex="0"><code>module tb_delay;
+    logic clk,rst,en,d,q;
+    delay2 dut(.clk(clk),.rst(rst),.en(en),.d(d),.q(q));
+    initial clk=0;
+    always #5 clk=~clk;
+    initial begin
+        rst=1; en=0; d=0;
+        @(negedge clk);
+        if(q!==0) $fatal(1,"reset");
+        rst=0; en=1; d=1;
+        @(negedge clk);
+        if(q!==0) $fatal(1,"first");
+        en=0; d=0;
+        @(negedge clk);
+        if(q!==0) $fatal(1,"hold");
+        en=1;
+        @(negedge clk);
+        if(q!==1) $fatal(1,"second");
+        @(negedge clk);
+        if(q!==0) $fatal(1,"drain");
+        $display("PASS delay");
+        $finish;
+    end
+endmodule</code></pre></div>
+<p>若改成异步低有效复位，过程敏感事件应包括复位的下降沿，并在没有时钟边沿时测试立即复位。撤销复位也要考虑目的时钟的恢复与移除要求。仿真结果能检查逻辑次序，不保证物理采样窗口一定满足。</p>
+</div><p class="source-note">寄存器的建模、非阻塞赋值、时序逻辑电路的测试程序课件</p><section class="more"><a class="back" href="digital-11.html"><svg aria-hidden="true" class="icon" fill="none" height="17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="17"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg> 同步规则与两条时间约束</a><a class="link" href="digital-13.html">计数、移位、同步与边沿<span class="longarr"><svg fill="none" height="15" viewbox="0 0 36 15" width="36"><path d="M0 7.6h34m-6.6-6.3 6.4 6.3-6.4 6.3" stroke="currentColor" stroke-width="1.4"></path></svg></span></a></section></article></main><footer class="frame"><span>©  <em>hyggeZ</em></span><a href="#top">回到顶部 <svg aria-hidden="true" class="icon" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="16"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg></a></footer></body></html>

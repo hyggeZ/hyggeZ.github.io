@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>单周期、多周期与流水线 · 数字设计 · hyggeZ</title><link href="styles.css" rel="stylesheet"/><style>.lesson{width:1120px;margin:89px auto 120px;display:grid;grid-template-columns:207px 740px;gap:102px;align-items:start}
+.toc{font:420 16px/1.4 var(--sans);color:var(--grey)}
+.toc .back{font-size:16px}
+.toc ol{display:flex;flex-direction:column;gap:21px;margin-top:38px;list-style:none}
+.toc li{display:flex;align-items:center;gap:22px;position:relative}
+.toc em{color:#868984;font:15px var(--sans);font-variant-numeric:tabular-nums}
+.toc li.now,.toc li.now em{color:var(--blue);font-weight:550}
+.toc li.now:before{position:absolute;content:'';width:2px;height:21px;left:-16px;background:var(--blue)}
+.leadnum{font-size:16px;letter-spacing:.08em;display:flex;gap:16px;align-items:center;color:var(--blue)}
+.leadnum span{height:1px;width:26px;background:currentColor}
+.lessonbody h1{font-size:55px;margin:16px 0 31px;letter-spacing:.06em}
+.lessonbody p{font:420 19px/2 var(--sans);color:#343733;letter-spacing:.025em;text-align:justify}
+.lessonbody h2{font-size:29px;letter-spacing:.04em;margin:52px 0 21px}
+.lessonbody code{font:16.5px var(--mono);color:var(--blue)}
+.timefig{margin:28px 0 33px;text-align:center}
+.timefig svg{width:94%;font:440 18px var(--sans)}
+figcaption{font:15px/1.75 var(--cn);color:var(--grey)}
+.codebox{background:#f1f2ef;margin:31px 0 26px;padding:19px 30px 30px}
+.codebox .bar,.codebox .bar span{display:flex;align-items:center;justify-content:space-between;gap:7px;font-family:var(--sans);color:var(--grey);font-size:14px}
+.codebox .bar{font:14px var(--mono);margin-bottom:23px}
+.codebox pre{font:16px/1.65 var(--mono);tab-size:4}
+.codebox .k{color:var(--blue)}.codebox .fn{color:#af4420}
+.more{display:flex;align-items:center;justify-content:space-between;margin-top:76px;padding-top:34px;border-top:1px solid var(--line)}
+
+</style><link href="finish.css" rel="stylesheet"/><link href="assets/mark.svg" rel="icon" type="image/svg+xml"/><script defer="" src="script.js"></script><meta content="数字设计 · 单周期、多周期与流水线。指令集规定执行效果，微架构决定用哪些部件、分几拍得到这个效果。先把一条加载指令从 PC 走到寄存器，就能看出为什么处理器的节拍往往由访存路径决定。 将语义分配到线路 取指由 PC 驱动指令存储，译码选寄存器读口和立即数扩展，ALU 算基址加偏移，数据存" name="description"/></head><body class="crypto-01-page"><header class="frame" id="top"><a class="brand" href="index.html">hyggeZ</a><nav aria-label="网站导航"><a href="index.html">首页</a><a aria-current="page" class="active" href="stacks.html">技术栈</a><a href="map.html">交叉图</a><a href="essays.html">随笔</a><a aria-label="搜索笔记" class="search" href="search.html"><svg aria-hidden="true" class="icon" fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="21"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg></a><a class="gh" href="https://github.com/hyggeZ" rel="noopener noreferrer" target="_blank">GitHub <svg aria-hidden="true" class="icon" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24" width="16"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a></nav><button aria-controls="smallnav" aria-expanded="false" aria-label="打开导航" class="menu"><svg aria-hidden="true" class="icon" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="24"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg><svg aria-hidden="true" class="icon" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="24"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button><div hidden="" id="smallnav"><a href="index.html">首页</a><a aria-current="page" class="active" href="stacks.html">技术栈</a><a href="map.html">交叉图</a><a href="essays.html">随笔</a><a href="search.html">搜索 <svg aria-hidden="true" class="icon" fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="18"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg></a><a class="gh" href="https://github.com/hyggeZ" rel="noopener noreferrer" target="_blank">GitHub <svg aria-hidden="true" class="icon" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24" width="16"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a></div></header><main class="lesson course"><aside class="toc"><a class="back" href="digital.html"><svg aria-hidden="true" class="icon" fill="none" height="17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="17"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg> 数字设计目录</a><ol><li class=""><a href="digital-01.html"><em>01</em><span>晶体管怎样组成逻辑门</span></a></li><li class=""><a href="digital-02.html"><em>02</em><span>布尔代数、最小项与最大项</span></a></li><li class=""><a href="digital-03.html"><em>03</em><span>卡诺图、无关项和高阻态</span></a></li><li class=""><a href="digital-04.html"><em>04</em><span>编码、译码与多路选择</span></a></li><li class=""><a href="digital-05.html"><em>05</em><span>加减法、比较与标志位</span></a></li><li class=""><a href="digital-06.html"><em>06</em><span>关键路径、最短路径与毛刺</span></a></li><li class=""><a href="digital-07.html"><em>07</em><span>SystemVerilog 的位宽与组合建模</span></a></li><li class=""><a href="digital-08.html"><em>08</em><span>用 512 组输入做自检</span></a></li><li class=""><a href="digital-09.html"><em>09</em><span>FPGA 从逻辑表达式到布线</span></a></li><li class=""><a href="digital-10.html"><em>10</em><span>从双稳态到边沿触发</span></a></li><li class=""><a href="digital-11.html"><em>11</em><span>同步规则与两条时间约束</span></a></li><li class=""><a href="digital-12.html"><em>12</em><span>非阻塞赋值与逐拍自检</span></a></li><li class=""><a href="digital-13.html"><em>13</em><span>计数、移位、同步与边沿</span></a></li><li class=""><a href="digital-14.html"><em>14</em><span>Moore 与 Mealy 状态机</span></a></li><li class=""><a href="digital-15.html"><em>15</em><span>存储阵列与寄存器文件</span></a></li><li class=""><a href="digital-16.html"><em>16</em><span>UART 从起始沿到回环</span></a></li><li class=""><a href="digital-17.html"><em>17</em><span>指令字、字节序与执行语义</span></a></li><li class=""><a href="digital-18.html"><em>18</em><span>用 C++ 写一个小型指令解释器</span></a></li><li class="now"><a aria-current="page" href="digital-19.html"><em>19</em><span>单周期、多周期与流水线</span></a></li><li class=""><a href="digital-20.html"><em>20</em><span>从处理器核到 SoC 验证</span></a></li></ol></aside><article class="lessonbody"><div class="leadnum">数字设计 · 19<span></span>指令与处理器</div><h1>单周期、多周期与流水线</h1><div class="prosebody"><p>指令集规定执行效果，微架构决定用哪些部件、分几拍得到这个效果。先把一条加载指令从 PC 走到寄存器，就能看出为什么处理器的节拍往往由访存路径决定。</p>
+<h2 id="s1">将语义分配到线路</h2>
+<p>取指由 PC 驱动指令存储，译码选寄存器读口和立即数扩展，ALU 算基址加偏移，数据存储读出，写回选择器把结果送到目标。存储指令同样算地址，却使用第二源寄存器作写数据，同时禁止寄存器写回。算术指令选 ALU 输出。分支用比较结果控制下一 PC。每条指令都应先给控制信号安全默认值，再根据合法译码打开写使能。</p>
+<div class="tabwrap"><table>
+<thead>
+<tr>
+<th>类别</th>
+<th>第二操作数</th>
+<th>数据写使能</th>
+<th>寄存器写回</th>
+<th>下一地址</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>寄存器加法</td>
+<td>寄存器</td>
+<td>关</td>
+<td>ALU 结果</td>
+<td>顺序</td>
+</tr>
+<tr>
+<td>加载</td>
+<td>偏移</td>
+<td>关</td>
+<td>存储数据</td>
+<td>顺序</td>
+</tr>
+<tr>
+<td>存储</td>
+<td>偏移</td>
+<td>按宽度打开</td>
+<td>关</td>
+<td>顺序</td>
+</tr>
+<tr>
+<td>相等分支</td>
+<td>比较寄存器</td>
+<td>关</td>
+<td>关</td>
+<td>由比较和子集约定决定</td>
+</tr>
+</tbody>
+</table></div>
+<p>单周期要求最慢指令在同一周期完成，尤其要核对存储模型是否允许组合读取。同步块 RAM 若下一拍才返回，不能只靠延长周期使它变成异步。多周期机把取指、译码、执行、访存、写回拆成状态，用指令寄存器和中间寄存器保存跨拍值，允许一个部件在不同阶段复用。</p>
+<h2 id="s2">五级流水为什么会停</h2>
+<p>把阶段间加寄存器，允许不同指令同时占据各级。理想情况下 n 条指令用 n+4 拍，填满后每拍完成一条，单条指令仍经历五级。寄存器间必须同时传递 PC、目的编号、结果和控制，不能拿当前取指的目的编号配旧结果。</p>
+<p>若一条加法紧接着消费上一条加法结果，比较源寄存器与后级写目的编号，满足写使能、非零目的且结果已就绪时前推。两个后级都匹配时优先最近的一条。加载数据通常到访存末才有，紧跟的使用者在执行级开头就需要它，经典五级结构下要冻结 PC 和前级寄存器，在下一执行位置注入空操作，再前推。暂停时还要保证旧存储不被重复提交。</p>
+<p>分支结果晚到会使顺序取来的年轻指令走错方向。对无延迟槽的教学模型应按结果冲刷无效项，取消其写回和存储。若指令集明确定义延迟槽，则应保留相应的那条指令。预测能减少部分等待，猜错仍需恢复。性能比较用指令数乘平均每指令周期数再乘周期时长，不能只比较频率。</p>
+</div><p class="source-note">实验四 · 第 4–11、28–32 页</p><section class="more"><a class="back" href="digital-18.html"><svg aria-hidden="true" class="icon" fill="none" height="17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="17"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg> 用 C++ 写一个小型指令解释器</a><a class="link" href="digital-20.html">从处理器核到 SoC 验证<span class="longarr"><svg fill="none" height="15" viewbox="0 0 36 15" width="36"><path d="M0 7.6h34m-6.6-6.3 6.4 6.3-6.4 6.3" stroke="currentColor" stroke-width="1.4"></path></svg></span></a></section></article></main><footer class="frame"><span>©  <em>hyggeZ</em></span><a href="#top">回到顶部 <svg aria-hidden="true" class="icon" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="16"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg></a></footer></body></html>

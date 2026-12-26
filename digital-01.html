@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>晶体管怎样组成逻辑门 · 数字设计 · hyggeZ</title><link href="styles.css" rel="stylesheet"/><style>.lesson{width:1120px;margin:89px auto 120px;display:grid;grid-template-columns:207px 740px;gap:102px;align-items:start}
+.toc{font:420 16px/1.4 var(--sans);color:var(--grey)}
+.toc .back{font-size:16px}
+.toc ol{display:flex;flex-direction:column;gap:21px;margin-top:38px;list-style:none}
+.toc li{display:flex;align-items:center;gap:22px;position:relative}
+.toc em{color:#868984;font:15px var(--sans);font-variant-numeric:tabular-nums}
+.toc li.now,.toc li.now em{color:var(--blue);font-weight:550}
+.toc li.now:before{position:absolute;content:'';width:2px;height:21px;left:-16px;background:var(--blue)}
+.leadnum{font-size:16px;letter-spacing:.08em;display:flex;gap:16px;align-items:center;color:var(--blue)}
+.leadnum span{height:1px;width:26px;background:currentColor}
+.lessonbody h1{font-size:55px;margin:16px 0 31px;letter-spacing:.06em}
+.lessonbody p{font:420 19px/2 var(--sans);color:#343733;letter-spacing:.025em;text-align:justify}
+.lessonbody h2{font-size:29px;letter-spacing:.04em;margin:52px 0 21px}
+.lessonbody code{font:16.5px var(--mono);color:var(--blue)}
+.timefig{margin:28px 0 33px;text-align:center}
+.timefig svg{width:94%;font:440 18px var(--sans)}
+figcaption{font:15px/1.75 var(--cn);color:var(--grey)}
+.codebox{background:#f1f2ef;margin:31px 0 26px;padding:19px 30px 30px}
+.codebox .bar,.codebox .bar span{display:flex;align-items:center;justify-content:space-between;gap:7px;font-family:var(--sans);color:var(--grey);font-size:14px}
+.codebox .bar{font:14px var(--mono);margin-bottom:23px}
+.codebox pre{font:16px/1.65 var(--mono);tab-size:4}
+.codebox .k{color:var(--blue)}.codebox .fn{color:#af4420}
+.more{display:flex;align-items:center;justify-content:space-between;margin-top:76px;padding-top:34px;border-top:1px solid var(--line)}
+
+</style><link href="finish.css" rel="stylesheet"/><link href="assets/mark.svg" rel="icon" type="image/svg+xml"/><script defer="" src="script.js"></script><meta content="数字设计 · 晶体管怎样组成逻辑门。逻辑图上一根线只有 0 和 1，芯片上的电压却连续变化。数字抽象成立的前提是，前一级能在给定负载和时间内把输出送到后一级能可靠识别的电压范围。中间过渡区域不适合当作一个确定的逻辑值来推理。 从模块到晶体管 模块由输入、输出和内部节点组成。连接到同一导线的" name="description"/></head><body class="crypto-01-page"><header class="frame" id="top"><a class="brand" href="index.html">hyggeZ</a><nav aria-label="网站导航"><a href="index.html">首页</a><a aria-current="page" class="active" href="stacks.html">技术栈</a><a href="map.html">交叉图</a><a href="essays.html">随笔</a><a aria-label="搜索笔记" class="search" href="search.html"><svg aria-hidden="true" class="icon" fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="21"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg></a><a class="gh" href="https://github.com/hyggeZ" rel="noopener noreferrer" target="_blank">GitHub <svg aria-hidden="true" class="icon" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24" width="16"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a></nav><button aria-controls="smallnav" aria-expanded="false" aria-label="打开导航" class="menu"><svg aria-hidden="true" class="icon" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="24"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg><svg aria-hidden="true" class="icon" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="24"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button><div hidden="" id="smallnav"><a href="index.html">首页</a><a aria-current="page" class="active" href="stacks.html">技术栈</a><a href="map.html">交叉图</a><a href="essays.html">随笔</a><a href="search.html">搜索 <svg aria-hidden="true" class="icon" fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="18"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg></a><a class="gh" href="https://github.com/hyggeZ" rel="noopener noreferrer" target="_blank">GitHub <svg aria-hidden="true" class="icon" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24" width="16"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a></div></header><main class="lesson course"><aside class="toc"><a class="back" href="digital.html"><svg aria-hidden="true" class="icon" fill="none" height="17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="17"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg> 数字设计目录</a><ol><li class="now"><a aria-current="page" href="digital-01.html"><em>01</em><span>晶体管怎样组成逻辑门</span></a></li><li class=""><a href="digital-02.html"><em>02</em><span>布尔代数、最小项与最大项</span></a></li><li class=""><a href="digital-03.html"><em>03</em><span>卡诺图、无关项和高阻态</span></a></li><li class=""><a href="digital-04.html"><em>04</em><span>编码、译码与多路选择</span></a></li><li class=""><a href="digital-05.html"><em>05</em><span>加减法、比较与标志位</span></a></li><li class=""><a href="digital-06.html"><em>06</em><span>关键路径、最短路径与毛刺</span></a></li><li class=""><a href="digital-07.html"><em>07</em><span>SystemVerilog 的位宽与组合建模</span></a></li><li class=""><a href="digital-08.html"><em>08</em><span>用 512 组输入做自检</span></a></li><li class=""><a href="digital-09.html"><em>09</em><span>FPGA 从逻辑表达式到布线</span></a></li><li class=""><a href="digital-10.html"><em>10</em><span>从双稳态到边沿触发</span></a></li><li class=""><a href="digital-11.html"><em>11</em><span>同步规则与两条时间约束</span></a></li><li class=""><a href="digital-12.html"><em>12</em><span>非阻塞赋值与逐拍自检</span></a></li><li class=""><a href="digital-13.html"><em>13</em><span>计数、移位、同步与边沿</span></a></li><li class=""><a href="digital-14.html"><em>14</em><span>Moore 与 Mealy 状态机</span></a></li><li class=""><a href="digital-15.html"><em>15</em><span>存储阵列与寄存器文件</span></a></li><li class=""><a href="digital-16.html"><em>16</em><span>UART 从起始沿到回环</span></a></li><li class=""><a href="digital-17.html"><em>17</em><span>指令字、字节序与执行语义</span></a></li><li class=""><a href="digital-18.html"><em>18</em><span>用 C++ 写一个小型指令解释器</span></a></li><li class=""><a href="digital-19.html"><em>19</em><span>单周期、多周期与流水线</span></a></li><li class=""><a href="digital-20.html"><em>20</em><span>从处理器核到 SoC 验证</span></a></li></ol></aside><article class="lessonbody"><div class="leadnum">数字设计 · 01<span></span>从开关到逻辑</div><h1>晶体管怎样组成逻辑门</h1><div class="prosebody"><p>逻辑图上一根线只有 0 和 1，芯片上的电压却连续变化。数字抽象成立的前提是，前一级能在给定负载和时间内把输出送到后一级能可靠识别的电压范围。中间过渡区域不适合当作一个确定的逻辑值来推理。</p>
+<h2 id="s1">从模块到晶体管</h2>
+<p>模块由输入、输出和内部节点组成。连接到同一导线的点属于同一电气节点，逻辑图里交叉的线只有标明连接才合并。把一个反相器当成黑盒，只需知道稳定输入为 0 时输出为 1、输入为 1 时输出为 0。要解释为什么输出要等一段时间，便要打开这个盒子。</p>
+<p>半导体掺杂形成不同类型的区域，场效应管用栅极电场控制沟道。在理想开关模型中，nMOS 栅为高电平时导通，适合把节点拉向低电平；pMOS 栅为低时导通，适合向高电平拉。反相器上方的 pMOS 接电源，下方的 nMOS 接地，两个栅接同一输入，漏极汇在输出。输入为 0 时上通下断，输入为 1 时上断下通。真实节点有电容，充放电需要时间，切换瞬间也会消耗能量。</p>
+<h2 id="s2">先画什么时候应该输出零</h2>
+<p>设计两输入与非门，只有 A、B 全为 1 才要拉低，所以两个 nMOS 串联。只要有一个输入为 0 就要拉高，两个 pMOS 并联。把下拉改成并联、上拉改成串联，就得或非门。互补网络使四种稳定输入下总有一边提供确定电平，同时避免两边都导通。</p>
+<div class="tabwrap"><table>
+<thead>
+<tr>
+<th>A</th>
+<th>B</th>
+<th>与非</th>
+<th>或非</th>
+<th>异或</th>
+<th>同或</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+</tr>
+<tr>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+</tr>
+<tr>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+</tr>
+<tr>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+</tr>
+</tbody>
+</table></div>
+<p>若下拉网络为 A、B 串联再与 C 并联，低电平条件是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>A</mi><mi>B</mi><mo>+</mo><mi>C</mi></mrow></math>，输出是它的反。上拉用 A、B 并联再与 C 串联，正好满足德摩根关系。把两输入与非门的输入并到一起便实现非，再接一个非便能实现与，由德摩根关系还能实现或。只用这一种门已经能表示任意有限真值表。</p>
+<p>多输入异或表示奇数个输入为 1，三个输入全为 1 时结果仍是 1。“恰好一个为 1”只在两输入的例子里与它等价。扩展门的输入数之前，先重新列出边界行。</p>
+</div><p class="source-note">第 1 章 · 第 1–39 页</p><section class="more"><a class="back" href="digital.html"><svg aria-hidden="true" class="icon" fill="none" height="17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="17"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg> 返回目录</a><a class="link" href="digital-02.html">布尔代数、最小项与最大项<span class="longarr"><svg fill="none" height="15" viewbox="0 0 36 15" width="36"><path d="M0 7.6h34m-6.6-6.3 6.4 6.3-6.4 6.3" stroke="currentColor" stroke-width="1.4"></path></svg></span></a></section></article></main><footer class="frame"><span>©  <em>hyggeZ</em></span><a href="#top">回到顶部 <svg aria-hidden="true" class="icon" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="16"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg></a></footer></body></html>

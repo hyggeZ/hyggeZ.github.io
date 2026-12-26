@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>从双稳态到边沿触发 · 数字设计 · hyggeZ</title><link href="styles.css" rel="stylesheet"/><style>.lesson{width:1120px;margin:89px auto 120px;display:grid;grid-template-columns:207px 740px;gap:102px;align-items:start}
+.toc{font:420 16px/1.4 var(--sans);color:var(--grey)}
+.toc .back{font-size:16px}
+.toc ol{display:flex;flex-direction:column;gap:21px;margin-top:38px;list-style:none}
+.toc li{display:flex;align-items:center;gap:22px;position:relative}
+.toc em{color:#868984;font:15px var(--sans);font-variant-numeric:tabular-nums}
+.toc li.now,.toc li.now em{color:var(--blue);font-weight:550}
+.toc li.now:before{position:absolute;content:'';width:2px;height:21px;left:-16px;background:var(--blue)}
+.leadnum{font-size:16px;letter-spacing:.08em;display:flex;gap:16px;align-items:center;color:var(--blue)}
+.leadnum span{height:1px;width:26px;background:currentColor}
+.lessonbody h1{font-size:55px;margin:16px 0 31px;letter-spacing:.06em}
+.lessonbody p{font:420 19px/2 var(--sans);color:#343733;letter-spacing:.025em;text-align:justify}
+.lessonbody h2{font-size:29px;letter-spacing:.04em;margin:52px 0 21px}
+.lessonbody code{font:16.5px var(--mono);color:var(--blue)}
+.timefig{margin:28px 0 33px;text-align:center}
+.timefig svg{width:94%;font:440 18px var(--sans)}
+figcaption{font:15px/1.75 var(--cn);color:var(--grey)}
+.codebox{background:#f1f2ef;margin:31px 0 26px;padding:19px 30px 30px}
+.codebox .bar,.codebox .bar span{display:flex;align-items:center;justify-content:space-between;gap:7px;font-family:var(--sans);color:var(--grey);font-size:14px}
+.codebox .bar{font:14px var(--mono);margin-bottom:23px}
+.codebox pre{font:16px/1.65 var(--mono);tab-size:4}
+.codebox .k{color:var(--blue)}.codebox .fn{color:#af4420}
+.more{display:flex;align-items:center;justify-content:space-between;margin-top:76px;padding-top:34px;border-top:1px solid var(--line)}
+
+</style><link href="finish.css" rel="stylesheet"/><link href="assets/mark.svg" rel="icon" type="image/svg+xml"/><script defer="" src="script.js"></script><meta content="数字设计 · 从双稳态到边沿触发。一对首尾相连的反相器为什么能记住一位？若第一个输出为 1，第二个就把 0 反馈到第一个输入，恰好继续维持 1。反过来同样成立。正反馈使两种状态得以保持，但还需要控制电路让使用者能够主动写入。 SR 的有效极性必须先说 交叉耦合的两个或非门满足 Q = R " name="description"/></head><body class="crypto-01-page"><header class="frame" id="top"><a class="brand" href="index.html">hyggeZ</a><nav aria-label="网站导航"><a href="index.html">首页</a><a aria-current="page" class="active" href="stacks.html">技术栈</a><a href="map.html">交叉图</a><a href="essays.html">随笔</a><a aria-label="搜索笔记" class="search" href="search.html"><svg aria-hidden="true" class="icon" fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="21"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg></a><a class="gh" href="https://github.com/hyggeZ" rel="noopener noreferrer" target="_blank">GitHub <svg aria-hidden="true" class="icon" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24" width="16"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a></nav><button aria-controls="smallnav" aria-expanded="false" aria-label="打开导航" class="menu"><svg aria-hidden="true" class="icon" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="24"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg><svg aria-hidden="true" class="icon" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="24"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button><div hidden="" id="smallnav"><a href="index.html">首页</a><a aria-current="page" class="active" href="stacks.html">技术栈</a><a href="map.html">交叉图</a><a href="essays.html">随笔</a><a href="search.html">搜索 <svg aria-hidden="true" class="icon" fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="18"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg></a><a class="gh" href="https://github.com/hyggeZ" rel="noopener noreferrer" target="_blank">GitHub <svg aria-hidden="true" class="icon" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24" width="16"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a></div></header><main class="lesson course"><aside class="toc"><a class="back" href="digital.html"><svg aria-hidden="true" class="icon" fill="none" height="17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="17"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg> 数字设计目录</a><ol><li class=""><a href="digital-01.html"><em>01</em><span>晶体管怎样组成逻辑门</span></a></li><li class=""><a href="digital-02.html"><em>02</em><span>布尔代数、最小项与最大项</span></a></li><li class=""><a href="digital-03.html"><em>03</em><span>卡诺图、无关项和高阻态</span></a></li><li class=""><a href="digital-04.html"><em>04</em><span>编码、译码与多路选择</span></a></li><li class=""><a href="digital-05.html"><em>05</em><span>加减法、比较与标志位</span></a></li><li class=""><a href="digital-06.html"><em>06</em><span>关键路径、最短路径与毛刺</span></a></li><li class=""><a href="digital-07.html"><em>07</em><span>SystemVerilog 的位宽与组合建模</span></a></li><li class=""><a href="digital-08.html"><em>08</em><span>用 512 组输入做自检</span></a></li><li class=""><a href="digital-09.html"><em>09</em><span>FPGA 从逻辑表达式到布线</span></a></li><li class="now"><a aria-current="page" href="digital-10.html"><em>10</em><span>从双稳态到边沿触发</span></a></li><li class=""><a href="digital-11.html"><em>11</em><span>同步规则与两条时间约束</span></a></li><li class=""><a href="digital-12.html"><em>12</em><span>非阻塞赋值与逐拍自检</span></a></li><li class=""><a href="digital-13.html"><em>13</em><span>计数、移位、同步与边沿</span></a></li><li class=""><a href="digital-14.html"><em>14</em><span>Moore 与 Mealy 状态机</span></a></li><li class=""><a href="digital-15.html"><em>15</em><span>存储阵列与寄存器文件</span></a></li><li class=""><a href="digital-16.html"><em>16</em><span>UART 从起始沿到回环</span></a></li><li class=""><a href="digital-17.html"><em>17</em><span>指令字、字节序与执行语义</span></a></li><li class=""><a href="digital-18.html"><em>18</em><span>用 C++ 写一个小型指令解释器</span></a></li><li class=""><a href="digital-19.html"><em>19</em><span>单周期、多周期与流水线</span></a></li><li class=""><a href="digital-20.html"><em>20</em><span>从处理器核到 SoC 验证</span></a></li></ol></aside><article class="lessonbody"><div class="leadnum">数字设计 · 10<span></span>时序逻辑</div><h1>从双稳态到边沿触发</h1><div class="prosebody"><p>一对首尾相连的反相器为什么能记住一位？若第一个输出为 1，第二个就把 0 反馈到第一个输入，恰好继续维持 1。反过来同样成立。正反馈使两种状态得以保持，但还需要控制电路让使用者能够主动写入。</p>
+<h2 id="s1">SR 的有效极性必须先说</h2>
+<p>交叉耦合的两个或非门满足 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>Q</mi><mo>=</mo><mover><mrow><mi>R</mi><mo>+</mo><mover><mi>Q</mi><mo stretchy="true">¯</mo></mover></mrow><mo accent="true">―</mo></mover></mrow></math>，另一端输出为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mover><mrow><mi>S</mi><mo>+</mo><mi>Q</mi></mrow><mo accent="true">―</mo></mover></mrow></math>。在正常稳定状态两者互补。以下用高电平有效的 S、R。</p>
+<div class="tabwrap"><table>
+<thead>
+<tr>
+<th>S</th>
+<th>R</th>
+<th>稳定后的 Q</th>
+<th>理由</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>0</td>
+<td>保持</td>
+<td>反馈决定结果</td>
+</tr>
+<tr>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>先压低反相输出，再使 Q 变高</td>
+</tr>
+<tr>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>R 直接使 Q 为零</td>
+</tr>
+<tr>
+<td>1</td>
+<td>1</td>
+<td>禁止</td>
+<td>两个输出同时为零，撤销后可能竞争</td>
+</tr>
+</tbody>
+</table></div>
+<p>若改用交叉与非门，置位和复位端通常为低有效，保持是两个输入都高，不能直接套上表。禁止组合同时释放时，两个路径的微小差异会决定最后落在哪个稳定状态，还可能在中间电平停留一段不可预知的时间。</p>
+<h2 id="s2">把两条命令变成数据和使能</h2>
+<p>令 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>S</mi><mo>=</mo><mi>E</mi><mi>D</mi><mo>,</mo><mtext> </mtext><mi>R</mi><mo>=</mo><mi>E</mi><mover><mi>D</mi><mo stretchy="true">¯</mo></mover></mrow></math>。使能低时两者都为零；使能高时，一个负责置位、一个负责复位。这样得到高电平透明的 D 锁存器。透明期间 D 若改变三次，Q 在传播后也可能改变三次。关门后保存最后满足时序要求的值。把它误当成上升沿只采一次，会把整段波形读错。</p>
+<p>主从结构可以把两个相反相位透明的锁存器串起来。时钟低时主级接收，后级保持。上升沿附近主级关闭，后级再接收主级保存的值。高电平期间新输入不能穿过已关闭的主级，形成上升沿触发的效果。真实触发器还有建立、保持和输出延迟，不能把这个过程看作零宽度的理想取样。</p>
+<p>并排放 W 个同一时钟的触发器得到 W 位寄存器。使能为零时通过输入复用器选回旧 Q，使能为一时选新数据。同步复位在有效边沿生效，异步复位不等时钟即可改变输出。若复位和使能同时到来，要在规格中规定优先级并写入代码。</p>
+</div><p class="source-note">时序逻辑电路概述、双稳态电路、SR 锁存器、D 锁存器、D 触发器与 D 寄存器课件</p><section class="more"><a class="back" href="digital-09.html"><svg aria-hidden="true" class="icon" fill="none" height="17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="17"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg> FPGA 从逻辑表达式到布线</a><a class="link" href="digital-11.html">同步规则与两条时间约束<span class="longarr"><svg fill="none" height="15" viewbox="0 0 36 15" width="36"><path d="M0 7.6h34m-6.6-6.3 6.4 6.3-6.4 6.3" stroke="currentColor" stroke-width="1.4"></path></svg></span></a></section></article></main><footer class="frame"><span>©  <em>hyggeZ</em></span><a href="#top">回到顶部 <svg aria-hidden="true" class="icon" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="16"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg></a></footer></body></html>

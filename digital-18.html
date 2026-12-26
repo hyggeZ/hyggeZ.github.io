@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>用 C++ 写一个小型指令解释器 · 数字设计 · hyggeZ</title><link href="styles.css" rel="stylesheet"/><style>.lesson{width:1120px;margin:89px auto 120px;display:grid;grid-template-columns:207px 740px;gap:102px;align-items:start}
+.toc{font:420 16px/1.4 var(--sans);color:var(--grey)}
+.toc .back{font-size:16px}
+.toc ol{display:flex;flex-direction:column;gap:21px;margin-top:38px;list-style:none}
+.toc li{display:flex;align-items:center;gap:22px;position:relative}
+.toc em{color:#868984;font:15px var(--sans);font-variant-numeric:tabular-nums}
+.toc li.now,.toc li.now em{color:var(--blue);font-weight:550}
+.toc li.now:before{position:absolute;content:'';width:2px;height:21px;left:-16px;background:var(--blue)}
+.leadnum{font-size:16px;letter-spacing:.08em;display:flex;gap:16px;align-items:center;color:var(--blue)}
+.leadnum span{height:1px;width:26px;background:currentColor}
+.lessonbody h1{font-size:55px;margin:16px 0 31px;letter-spacing:.06em}
+.lessonbody p{font:420 19px/2 var(--sans);color:#343733;letter-spacing:.025em;text-align:justify}
+.lessonbody h2{font-size:29px;letter-spacing:.04em;margin:52px 0 21px}
+.lessonbody code{font:16.5px var(--mono);color:var(--blue)}
+.timefig{margin:28px 0 33px;text-align:center}
+.timefig svg{width:94%;font:440 18px var(--sans)}
+figcaption{font:15px/1.75 var(--cn);color:var(--grey)}
+.codebox{background:#f1f2ef;margin:31px 0 26px;padding:19px 30px 30px}
+.codebox .bar,.codebox .bar span{display:flex;align-items:center;justify-content:space-between;gap:7px;font-family:var(--sans);color:var(--grey);font-size:14px}
+.codebox .bar{font:14px var(--mono);margin-bottom:23px}
+.codebox pre{font:16px/1.65 var(--mono);tab-size:4}
+.codebox .k{color:var(--blue)}.codebox .fn{color:#af4420}
+.more{display:flex;align-items:center;justify-content:space-between;margin-top:76px;padding-top:34px;border-top:1px solid var(--line)}
+
+</style><link href="finish.css" rel="stylesheet"/><link href="assets/mark.svg" rel="icon" type="image/svg+xml"/><script defer="" src="script.js"></script><meta content="数字设计 · 用 C++ 写一个小型指令解释器。先让一小段机器字从复位地址开始运行，逐条打印寄存器写回。这个示例只实现 ori、addiu、addu、sw、lw 五条，用于隔离译码、访存与提交逻辑。它不是完整实验工程。 让 PC、地址和数组各守边界 课件的代码区从 0x80000000 开" name="description"/></head><body class="crypto-01-page"><header class="frame" id="top"><a class="brand" href="index.html">hyggeZ</a><nav aria-label="网站导航"><a href="index.html">首页</a><a aria-current="page" class="active" href="stacks.html">技术栈</a><a href="map.html">交叉图</a><a href="essays.html">随笔</a><a aria-label="搜索笔记" class="search" href="search.html"><svg aria-hidden="true" class="icon" fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="21"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg></a><a class="gh" href="https://github.com/hyggeZ" rel="noopener noreferrer" target="_blank">GitHub <svg aria-hidden="true" class="icon" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24" width="16"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a></nav><button aria-controls="smallnav" aria-expanded="false" aria-label="打开导航" class="menu"><svg aria-hidden="true" class="icon" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="24"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg><svg aria-hidden="true" class="icon" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="24"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button><div hidden="" id="smallnav"><a href="index.html">首页</a><a aria-current="page" class="active" href="stacks.html">技术栈</a><a href="map.html">交叉图</a><a href="essays.html">随笔</a><a href="search.html">搜索 <svg aria-hidden="true" class="icon" fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="18"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg></a><a class="gh" href="https://github.com/hyggeZ" rel="noopener noreferrer" target="_blank">GitHub <svg aria-hidden="true" class="icon" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24" width="16"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a></div></header><main class="lesson course"><aside class="toc"><a class="back" href="digital.html"><svg aria-hidden="true" class="icon" fill="none" height="17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="17"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg> 数字设计目录</a><ol><li class=""><a href="digital-01.html"><em>01</em><span>晶体管怎样组成逻辑门</span></a></li><li class=""><a href="digital-02.html"><em>02</em><span>布尔代数、最小项与最大项</span></a></li><li class=""><a href="digital-03.html"><em>03</em><span>卡诺图、无关项和高阻态</span></a></li><li class=""><a href="digital-04.html"><em>04</em><span>编码、译码与多路选择</span></a></li><li class=""><a href="digital-05.html"><em>05</em><span>加减法、比较与标志位</span></a></li><li class=""><a href="digital-06.html"><em>06</em><span>关键路径、最短路径与毛刺</span></a></li><li class=""><a href="digital-07.html"><em>07</em><span>SystemVerilog 的位宽与组合建模</span></a></li><li class=""><a href="digital-08.html"><em>08</em><span>用 512 组输入做自检</span></a></li><li class=""><a href="digital-09.html"><em>09</em><span>FPGA 从逻辑表达式到布线</span></a></li><li class=""><a href="digital-10.html"><em>10</em><span>从双稳态到边沿触发</span></a></li><li class=""><a href="digital-11.html"><em>11</em><span>同步规则与两条时间约束</span></a></li><li class=""><a href="digital-12.html"><em>12</em><span>非阻塞赋值与逐拍自检</span></a></li><li class=""><a href="digital-13.html"><em>13</em><span>计数、移位、同步与边沿</span></a></li><li class=""><a href="digital-14.html"><em>14</em><span>Moore 与 Mealy 状态机</span></a></li><li class=""><a href="digital-15.html"><em>15</em><span>存储阵列与寄存器文件</span></a></li><li class=""><a href="digital-16.html"><em>16</em><span>UART 从起始沿到回环</span></a></li><li class=""><a href="digital-17.html"><em>17</em><span>指令字、字节序与执行语义</span></a></li><li class="now"><a aria-current="page" href="digital-18.html"><em>18</em><span>用 C++ 写一个小型指令解释器</span></a></li><li class=""><a href="digital-19.html"><em>19</em><span>单周期、多周期与流水线</span></a></li><li class=""><a href="digital-20.html"><em>20</em><span>从处理器核到 SoC 验证</span></a></li></ol></aside><article class="lessonbody"><div class="leadnum">数字设计 · 18<span></span>指令与处理器</div><h1>用 C++ 写一个小型指令解释器</h1><div class="prosebody"><p>先让一小段机器字从复位地址开始运行，逐条打印寄存器写回。这个示例只实现 ori、addiu、addu、sw、lw 五条，用于隔离译码、访存与提交逻辑。它不是完整实验工程。</p>
+<h2 id="s1">让 PC、地址和数组各守边界</h2>
+<p>课件的代码区从 0x80000000 开始，数据区从 0x80010000 开始，各 64 KiB。固定映射可以把最高位去掉，再按区间定位。下面为便于看清边界，代码按字存放、数据按字节存放，直接减去各自虚拟基址换算偏移。寄存器 4 预置为数据区起点，第一次存取使用偏移 4。无符号 32 位运算表达模加法，带符号十六位立即数通过显式补高位扩展。</p>
+<p class="runhint">保存为 <code>main.cpp</code>，用 <code>g++ -std=c++17 main.cpp -o main</code> 编译，运行生成的程序。</p><div class="codebox"><div class="bar" title="保存为 main.cpp 后执行 g++ -std=c++17 main.cpp -o main">C++17<button class="copyit" type="button">复制</button></div><pre tabindex="0"><code>#include &lt;array&gt;
+#include &lt;cstdint&gt;
+#include &lt;iomanip&gt;
+#include &lt;iostream&gt;
+using namespace std;
+using U=uint32_t;
+int main(){
+    constexpr U base=0x80000000u,data0=base+65536;
+    const U code[]={0x34010053,0x2422ffff,0x00221821,
+                    0xac830004,0x8c850004,0x34000007};
+    array&lt;U,32&gt; r{};
+    array&lt;uint8_t,65536&gt; mem{};
+    r[4]=data0;
+    for(U pc=base;pc&lt;base+sizeof(code);pc+=4){
+        U w=code[(pc-base)/4],op=w&gt;&gt;26;
+        U s=(w&gt;&gt;21)&amp;31,t=(w&gt;&gt;16)&amp;31,d=(w&gt;&gt;11)&amp;31;
+        U imm=w&amp;65535,se=imm|(imm&amp;32768?0xffff0000u:0u);
+        U dst=0,val=0;
+        if(op==13){dst=t;val=r[s]|imm;}
+        else if(op==9){dst=t;val=r[s]+se;}
+        else if(op==0 &amp;&amp; (w&amp;63)==33){dst=d;val=r[s]+r[t];}
+        else if(op==43 || op==35){
+            U addr=r[s]+se;
+            if(addr&lt;data0 || addr-data0&gt;65532 || (addr&amp;3)) return 1;
+            U k=addr-data0;
+            for(U i=0;i&lt;4;i++){
+                if(op==43) mem[k+i]=uint8_t(r[t]&gt;&gt;(8*i));
+                else val|=U(mem[k+i])&lt;&lt;(8*i);
+            }
+            if(op==35) dst=t;
+        }else return 2;
+        if(dst){
+            r[dst]=val;
+            cout&lt;&lt;hex&lt;&lt;pc&lt;&lt;" r"&lt;&lt;dec&lt;&lt;dst&lt;&lt;' '&lt;&lt;val&lt;&lt;'\n';
+        }
+    }
+    return r[5]==165 &amp;&amp; r[0]==0 ? 0:3;
+}</code></pre></div>
+<div class="codebox"><div class="bar">运行结果<button class="copyit" type="button">复制</button></div><pre tabindex="0"><code>80000000 r1 83
+80000004 r2 82
+80000008 r3 165
+80000010 r5 165</code></pre></div>
+<p>第二条的立即数 0xFFFF 表示 −1，第三条把 83 与 82 相加。地址末尾 0C 的存储没有寄存器写回，最后一条对零号的写入被丢弃，所以六条指令只有四行记录。若把存储时的大小端和读取时一起写反，最终值仍可能正确。加一条独立的字节检查能避免这种成对抵消。</p>
+<h2 id="s2">怎样扩成可交互的仿真器</h2>
+<p>把循环体拆成单步函数，返回原 PC、下一 PC、是否写寄存器、目标与数值、可选的存储事件。分支和跳转要显式计算下一 PC，不能无条件再加 4。控制台的单步 N 次与继续运行共享同一个函数。查看寄存器只读快照，扫描内存检查范围与单位，设置停止点或最大步数便于调试。装载汇编文本、目标文件或初始化字数组要各自验证格式与起始地址。</p>
+<p>输出参考轨迹时使用当前提交指令的地址。仅保留有效寄存器写回便于和硬件对齐，但分支和存储不会直接出现。还需用分支路径上的特征值、末态内存和必要的存储日志检查遗漏。遇到不支持的指令应停在原地址并报告机器字，不能静默当空操作跳过。</p>
+</div><p class="source-note">实验三 · 第 8–19 页</p><section class="more"><a class="back" href="digital-17.html"><svg aria-hidden="true" class="icon" fill="none" height="17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="17"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg> 指令字、字节序与执行语义</a><a class="link" href="digital-19.html">单周期、多周期与流水线<span class="longarr"><svg fill="none" height="15" viewbox="0 0 36 15" width="36"><path d="M0 7.6h34m-6.6-6.3 6.4 6.3-6.4 6.3" stroke="currentColor" stroke-width="1.4"></path></svg></span></a></section></article></main><footer class="frame"><span>©  <em>hyggeZ</em></span><a href="#top">回到顶部 <svg aria-hidden="true" class="icon" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="16"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg></a></footer></body></html>
