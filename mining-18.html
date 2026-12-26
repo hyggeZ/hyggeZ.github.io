@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>最小二乘、曲线与误差 · 数据挖掘 · hyggeZ</title><link href="styles.css" rel="stylesheet"/><style>.lesson{width:1120px;margin:89px auto 120px;display:grid;grid-template-columns:207px 740px;gap:102px;align-items:start}
+.toc{font:420 16px/1.4 var(--sans);color:var(--grey)}
+.toc .back{font-size:16px}
+.toc ol{display:flex;flex-direction:column;gap:21px;margin-top:38px;list-style:none}
+.toc li{display:flex;align-items:center;gap:22px;position:relative}
+.toc em{color:#868984;font:15px var(--sans);font-variant-numeric:tabular-nums}
+.toc li.now,.toc li.now em{color:var(--blue);font-weight:550}
+.toc li.now:before{position:absolute;content:'';width:2px;height:21px;left:-16px;background:var(--blue)}
+.leadnum{font-size:16px;letter-spacing:.08em;display:flex;gap:16px;align-items:center;color:var(--blue)}
+.leadnum span{height:1px;width:26px;background:currentColor}
+.lessonbody h1{font-size:55px;margin:16px 0 31px;letter-spacing:.06em}
+.lessonbody p{font:420 19px/2 var(--sans);color:#343733;letter-spacing:.025em;text-align:justify}
+.lessonbody h2{font-size:29px;letter-spacing:.04em;margin:52px 0 21px}
+.lessonbody code{font:16.5px var(--mono);color:var(--blue)}
+.timefig{margin:28px 0 33px;text-align:center}
+.timefig svg{width:94%;font:440 18px var(--sans)}
+figcaption{font:15px/1.75 var(--cn);color:var(--grey)}
+.codebox{background:#f1f2ef;margin:31px 0 26px;padding:19px 30px 30px}
+.codebox .bar,.codebox .bar span{display:flex;align-items:center;justify-content:space-between;gap:7px;font-family:var(--sans);color:var(--grey);font-size:14px}
+.codebox .bar{font:14px var(--mono);margin-bottom:23px}
+.codebox pre{font:16px/1.65 var(--mono);tab-size:4}
+.codebox .k{color:var(--blue)}.codebox .fn{color:#af4420}
+.more{display:flex;align-items:center;justify-content:space-between;margin-top:76px;padding-top:34px;border-top:1px solid var(--line)}
+
+</style><link href="finish.css" rel="stylesheet"/><link href="assets/mark.svg" rel="icon" type="image/svg+xml"/><script defer="" src="script.js"></script><meta content="数据挖掘 · 最小二乘、曲线与误差。取三天的输入与销量 (1,2)、(2,3)、(3,7)。手画一条经过首尾的直线，中间一天会差 1.5。能否让三天共同决定一条拟合线？ 从残差推到系数 拟合 y ^ = a + b x ，把纵向残差平方相加。对截距求导为零得到残差和为零，因此 a = y " name="description"/></head><body class="crypto-01-page"><header class="frame" id="top"><a class="brand" href="index.html">hyggeZ</a><nav aria-label="网站导航"><a href="index.html">首页</a><a aria-current="page" class="active" href="stacks.html">技术栈</a><a href="map.html">交叉图</a><a href="essays.html">随笔</a><a aria-label="搜索笔记" class="search" href="search.html"><svg aria-hidden="true" class="icon" fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="21"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg></a><a class="gh" href="https://github.com/hyggeZ" rel="noopener noreferrer" target="_blank">GitHub <svg aria-hidden="true" class="icon" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24" width="16"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a></nav><button aria-controls="smallnav" aria-expanded="false" aria-label="打开导航" class="menu"><svg aria-hidden="true" class="icon" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="24"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg><svg aria-hidden="true" class="icon" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="24"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button><div hidden="" id="smallnav"><a href="index.html">首页</a><a aria-current="page" class="active" href="stacks.html">技术栈</a><a href="map.html">交叉图</a><a href="essays.html">随笔</a><a href="search.html">搜索 <svg aria-hidden="true" class="icon" fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="18"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg></a><a class="gh" href="https://github.com/hyggeZ" rel="noopener noreferrer" target="_blank">GitHub <svg aria-hidden="true" class="icon" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24" width="16"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a></div></header><main class="lesson course"><aside class="toc"><a class="back" href="mining.html"><svg aria-hidden="true" class="icon" fill="none" height="17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="17"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg> 数据挖掘目录</a><ol><li class=""><a href="mining-01.html"><em>01</em><span>从问题到一次可靠的比较</span></a></li><li class=""><a href="mining-02.html"><em>02</em><span>属性、分位数与图形</span></a></li><li class=""><a href="mining-03.html"><em>03</em><span>相似性要服从属性的含义</span></a></li><li class=""><a href="mining-04.html"><em>04</em><span>清洗、集成与相关分析</span></a></li><li class=""><a href="mining-05.html"><em>05</em><span>编码、缩放与特征选择</span></a></li><li class=""><a href="mining-06.html"><em>06</em><span>PCA 的投影与其他低维表示</span></a></li><li class=""><a href="mining-07.html"><em>07</em><span>支持度、置信度与提升度</span></a></li><li class=""><a href="mining-08.html"><em>08</em><span>Apriori 如何逐层删去候选</span></a></li><li class=""><a href="mining-09.html"><em>09</em><span>FP 树、条件模式基与垂直表</span></a></li><li class=""><a href="mining-10.html"><em>10</em><span>混淆矩阵、阈值与长尾</span></a></li><li class=""><a href="mining-11.html"><em>11</em><span>从熵到一棵决策树</span></a></li><li class=""><a href="mining-12.html"><em>12</em><span>支持向量机的间隔与对偶</span></a></li><li class=""><a href="mining-13.html"><em>13</em><span>装袋、堆叠与逐轮加权</span></a></li><li class=""><a href="mining-14.html"><em>14</em><span>K 均值怎样一步步下降</span></a></li><li class=""><a href="mining-15.html"><em>15</em><span>DBSCAN 从核心点向外扩展</span></a></li><li class=""><a href="mining-16.html"><em>16</em><span>局部密度和离群因子</span></a></li><li class=""><a href="mining-17.html"><em>17</em><span>层次聚类与异常的多种解释</span></a></li><li class="now"><a aria-current="page" href="mining-18.html"><em>18</em><span>最小二乘、曲线与误差</span></a></li><li class=""><a href="mining-19.html"><em>19</em><span>时间顺序、平稳性与 AR、MA</span></a></li><li class=""><a href="mining-20.html"><em>20</em><span>差分、定阶与滚动验证</span></a></li></ol></aside><article class="lessonbody"><div class="leadnum">数据挖掘 · 18<span></span>回归与预测</div><h1>最小二乘、曲线与误差</h1><div class="prosebody"><p>取三天的输入与销量 (1,2)、(2,3)、(3,7)。手画一条经过首尾的直线，中间一天会差 1.5。能否让三天共同决定一条拟合线？</p>
+<h2 id="s1">从残差推到系数</h2>
+<p>拟合 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mover accent="true"><mi>y</mi><mo>^</mo></mover><mo>=</mo><mi>a</mi><mo>+</mo><mi>b</mi><mi>x</mi></mrow></math>，把纵向残差平方相加。对截距求导为零得到残差和为零，因此 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>a</mi><mo>=</mo><mover><mi>y</mi><mo stretchy="true">¯</mo></mover><mo>−</mo><mi>b</mi><mover><mi>x</mi><mo stretchy="true">¯</mo></mover></mrow></math>，直线经过均值点。代入后只剩一项未知数，对斜率再求导即可。</p>
+<div class="equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>L</mi><mo stretchy="false">(</mo><mi>b</mi><mo stretchy="false">)</mo><mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><mo stretchy="false">[</mo><mo stretchy="false">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><mover><mi>y</mi><mo stretchy="true">¯</mo></mover><mo stretchy="false">)</mo><mo>−</mo><mi>b</mi><mo stretchy="false">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mover><mi>x</mi><mo stretchy="true">¯</mo></mover><mo stretchy="false">)</mo><msup><mo stretchy="false">]</mo><mn>2</mn></msup><mo>.</mo></mrow></math></div>
+<div class="equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>b</mi><mo>=</mo><mfrac><mrow><msub><mo>∑</mo><mi>i</mi></msub><mo stretchy="false">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mover><mi>x</mi><mo stretchy="true">¯</mo></mover><mo stretchy="false">)</mo><mo stretchy="false">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><mover><mi>y</mi><mo stretchy="true">¯</mo></mover><mo stretchy="false">)</mo></mrow><mrow><msub><mo>∑</mo><mi>i</mi></msub><mo stretchy="false">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mover><mi>x</mi><mo stretchy="true">¯</mo></mover><msup><mo stretchy="false">)</mo><mn>2</mn></msup></mrow></mfrac><mo>.</mo></mrow></math></div>
+<p>分母为零意味着所有 x 都一样，无法单凭这些点区分斜率。例中均值为 2、4，分子 5，分母 2，故 b=2.5，a=−1。预测为 1.5、4、6.5，残差 0.5、−1、0.5，残差和以及残差与输入的内积都为零。多元情形下这正是残差与设计矩阵各列正交，即 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mi>X</mi><mo>⊤</mo></msup><mi>X</mi><mi>β</mi><mo>=</mo><msup><mi>X</mi><mo>⊤</mo></msup><mi>y</mi></mrow></math>。列近似相关时宜用 QR 或奇异值分解，直接求逆容易丢精度。</p>
+<p class="runhint">保存为 <code>main.cpp</code>，用 <code>g++ -std=c++17 main.cpp -o main</code> 编译，运行生成的程序。</p><div class="codebox"><div class="bar" title="保存为 main.cpp 后执行 g++ -std=c++17 main.cpp -o main">C++17<button class="copyit" type="button">复制</button></div><pre tabindex="0"><code>#include &lt;cmath&gt;
+#include &lt;iostream&gt;
+#include &lt;numeric&gt;
+#include &lt;vector&gt;
+using namespace std;
+int main(){
+    vector&lt;double&gt; x{1,2,3}, y{2,3,7};
+    double mx=accumulate(x.begin(),x.end(),0.0)/x.size();
+    double my=accumulate(y.begin(),y.end(),0.0)/y.size();
+    double xx=0,xy=0,sse=0;
+    for(size_t i=0;i&lt;x.size();i++){
+        xx+=(x[i]-mx)*(x[i]-mx);
+        xy+=(x[i]-mx)*(y[i]-my);
+    }
+    if(xx==0) return 1;
+    double b=xy/xx,a=my-b*mx;
+    for(size_t i=0;i&lt;x.size();i++){
+        double e=y[i]-a-b*x[i];
+        sse+=e*e;
+    }
+    cout&lt;&lt;a&lt;&lt;' '&lt;&lt;b&lt;&lt;' '&lt;&lt;sse;
+}</code></pre></div>
+<div class="codebox"><div class="bar">运行结果<button class="copyit" type="button">复制</button></div><pre tabindex="0"><code>-1 2.5 1.5</code></pre></div>
+<h2 id="s2">为什么加平方项仍能做线性回归</h2>
+<p>把 x 和它的平方视为两列，参数仍线性进入模型。高次项能降低训练误差，也可能放大端点波动。三个不同横坐标用二次曲线可以精确通过，却不能证明明天预测更准。对正值响应，指数模型取对数可得截距加 x 的线性关系，幂模型需要两侧都取对数，对数模型则只变换 x。对数尺度最小平方侧重相对误差，指数变换回去一般不能直接得到原尺度的条件均值。</p>
+<h2 id="s3">四个指标怎样读</h2>
+<p>例中 SSE 是 1.5，MSE 是 0.5，RMSE 约 0.707，MAE 为 2/3。平方误差更强调大偏差，开根后单位与销量相同。相对均值预测的总平方和为 14，决定系数 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mi>R</mi><mn>2</mn></msup><mo>=</mo><mn>1</mn><mo>−</mo><mn>1.5</mn><mo>/</mo><mn>14</mn><mo>≈</mo><mn>0.893</mn></mrow></math>。独立测试时它可能为负，说明平方误差比该组实际均值基线还大。若所有真实值相同，分母为零，须改报绝对误差。检查残差随拟合值是否呈弧线或扇形，能发现一个分数概括不了的问题。</p>
+</div><p class="source-note">第 11 章 · 第 1–27 页</p><section class="more"><a class="back" href="mining-17.html"><svg aria-hidden="true" class="icon" fill="none" height="17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="17"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg> 层次聚类与异常的多种解释</a><a class="link" href="mining-19.html">时间顺序、平稳性与 AR、MA<span class="longarr"><svg fill="none" height="15" viewbox="0 0 36 15" width="36"><path d="M0 7.6h34m-6.6-6.3 6.4 6.3-6.4 6.3" stroke="currentColor" stroke-width="1.4"></path></svg></span></a></section></article></main><footer class="frame"><span>©  <em>hyggeZ</em></span><a href="#top">回到顶部 <svg aria-hidden="true" class="icon" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="16"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg></a></footer></body></html>

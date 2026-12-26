@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>混淆矩阵、阈值与长尾 · 数据挖掘 · hyggeZ</title><link href="styles.css" rel="stylesheet"/><style>.lesson{width:1120px;margin:89px auto 120px;display:grid;grid-template-columns:207px 740px;gap:102px;align-items:start}
+.toc{font:420 16px/1.4 var(--sans);color:var(--grey)}
+.toc .back{font-size:16px}
+.toc ol{display:flex;flex-direction:column;gap:21px;margin-top:38px;list-style:none}
+.toc li{display:flex;align-items:center;gap:22px;position:relative}
+.toc em{color:#868984;font:15px var(--sans);font-variant-numeric:tabular-nums}
+.toc li.now,.toc li.now em{color:var(--blue);font-weight:550}
+.toc li.now:before{position:absolute;content:'';width:2px;height:21px;left:-16px;background:var(--blue)}
+.leadnum{font-size:16px;letter-spacing:.08em;display:flex;gap:16px;align-items:center;color:var(--blue)}
+.leadnum span{height:1px;width:26px;background:currentColor}
+.lessonbody h1{font-size:55px;margin:16px 0 31px;letter-spacing:.06em}
+.lessonbody p{font:420 19px/2 var(--sans);color:#343733;letter-spacing:.025em;text-align:justify}
+.lessonbody h2{font-size:29px;letter-spacing:.04em;margin:52px 0 21px}
+.lessonbody code{font:16.5px var(--mono);color:var(--blue)}
+.timefig{margin:28px 0 33px;text-align:center}
+.timefig svg{width:94%;font:440 18px var(--sans)}
+figcaption{font:15px/1.75 var(--cn);color:var(--grey)}
+.codebox{background:#f1f2ef;margin:31px 0 26px;padding:19px 30px 30px}
+.codebox .bar,.codebox .bar span{display:flex;align-items:center;justify-content:space-between;gap:7px;font-family:var(--sans);color:var(--grey);font-size:14px}
+.codebox .bar{font:14px var(--mono);margin-bottom:23px}
+.codebox pre{font:16px/1.65 var(--mono);tab-size:4}
+.codebox .k{color:var(--blue)}.codebox .fn{color:#af4420}
+.more{display:flex;align-items:center;justify-content:space-between;margin-top:76px;padding-top:34px;border-top:1px solid var(--line)}
+
+</style><link href="finish.css" rel="stylesheet"/><link href="assets/mark.svg" rel="icon" type="image/svg+xml"/><script defer="" src="script.js"></script><meta content="数据挖掘 · 混淆矩阵、阈值与长尾。一百张订单中，十张需要人工复核。一台机器永远输出“不用复核”，准确率已经有 90%。若工作人员每天只能看十二张，真正想知道的是排在前十二位的订单里有多少值得看，剩下多少被漏掉。 从计数推导指标 实际情况 报复核 报正常 需复核 8 2 正常 4 86 准" name="description"/></head><body class="crypto-01-page"><header class="frame" id="top"><a class="brand" href="index.html">hyggeZ</a><nav aria-label="网站导航"><a href="index.html">首页</a><a aria-current="page" class="active" href="stacks.html">技术栈</a><a href="map.html">交叉图</a><a href="essays.html">随笔</a><a aria-label="搜索笔记" class="search" href="search.html"><svg aria-hidden="true" class="icon" fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="21"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg></a><a class="gh" href="https://github.com/hyggeZ" rel="noopener noreferrer" target="_blank">GitHub <svg aria-hidden="true" class="icon" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24" width="16"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a></nav><button aria-controls="smallnav" aria-expanded="false" aria-label="打开导航" class="menu"><svg aria-hidden="true" class="icon" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="24"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg><svg aria-hidden="true" class="icon" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="24"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button><div hidden="" id="smallnav"><a href="index.html">首页</a><a aria-current="page" class="active" href="stacks.html">技术栈</a><a href="map.html">交叉图</a><a href="essays.html">随笔</a><a href="search.html">搜索 <svg aria-hidden="true" class="icon" fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="18"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg></a><a class="gh" href="https://github.com/hyggeZ" rel="noopener noreferrer" target="_blank">GitHub <svg aria-hidden="true" class="icon" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24" width="16"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a></div></header><main class="lesson course"><aside class="toc"><a class="back" href="mining.html"><svg aria-hidden="true" class="icon" fill="none" height="17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="17"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg> 数据挖掘目录</a><ol><li class=""><a href="mining-01.html"><em>01</em><span>从问题到一次可靠的比较</span></a></li><li class=""><a href="mining-02.html"><em>02</em><span>属性、分位数与图形</span></a></li><li class=""><a href="mining-03.html"><em>03</em><span>相似性要服从属性的含义</span></a></li><li class=""><a href="mining-04.html"><em>04</em><span>清洗、集成与相关分析</span></a></li><li class=""><a href="mining-05.html"><em>05</em><span>编码、缩放与特征选择</span></a></li><li class=""><a href="mining-06.html"><em>06</em><span>PCA 的投影与其他低维表示</span></a></li><li class=""><a href="mining-07.html"><em>07</em><span>支持度、置信度与提升度</span></a></li><li class=""><a href="mining-08.html"><em>08</em><span>Apriori 如何逐层删去候选</span></a></li><li class=""><a href="mining-09.html"><em>09</em><span>FP 树、条件模式基与垂直表</span></a></li><li class="now"><a aria-current="page" href="mining-10.html"><em>10</em><span>混淆矩阵、阈值与长尾</span></a></li><li class=""><a href="mining-11.html"><em>11</em><span>从熵到一棵决策树</span></a></li><li class=""><a href="mining-12.html"><em>12</em><span>支持向量机的间隔与对偶</span></a></li><li class=""><a href="mining-13.html"><em>13</em><span>装袋、堆叠与逐轮加权</span></a></li><li class=""><a href="mining-14.html"><em>14</em><span>K 均值怎样一步步下降</span></a></li><li class=""><a href="mining-15.html"><em>15</em><span>DBSCAN 从核心点向外扩展</span></a></li><li class=""><a href="mining-16.html"><em>16</em><span>局部密度和离群因子</span></a></li><li class=""><a href="mining-17.html"><em>17</em><span>层次聚类与异常的多种解释</span></a></li><li class=""><a href="mining-18.html"><em>18</em><span>最小二乘、曲线与误差</span></a></li><li class=""><a href="mining-19.html"><em>19</em><span>时间顺序、平稳性与 AR、MA</span></a></li><li class=""><a href="mining-20.html"><em>20</em><span>差分、定阶与滚动验证</span></a></li></ol></aside><article class="lessonbody"><div class="leadnum">数据挖掘 · 10<span></span>分类与决策</div><h1>混淆矩阵、阈值与长尾</h1><div class="prosebody"><p>一百张订单中，十张需要人工复核。一台机器永远输出“不用复核”，准确率已经有 90%。若工作人员每天只能看十二张，真正想知道的是排在前十二位的订单里有多少值得看，剩下多少被漏掉。</p>
+<h2 id="s1">从计数推导指标</h2>
+<div class="tabwrap"><table>
+<thead>
+<tr>
+<th>实际情况</th>
+<th>报复核</th>
+<th>报正常</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>需复核</td>
+<td>8</td>
+<td>2</td>
+</tr>
+<tr>
+<td>正常</td>
+<td>4</td>
+<td>86</td>
+</tr>
+</tbody>
+</table></div>
+<p>准确率为 (8+86)/100。精确率以报出的为分母，等于 8/12。召回率以真实正例为分母，等于 8/10。真负率为 86/90，假正率为 4/90。两种正例指标的调和平均 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>F</mi><mn>1</mn></msub><mo>=</mo><mn>2</mn><mi>T</mi><mi>P</mi><mo>/</mo><mo stretchy="false">(</mo><mn>2</mn><mi>T</mi><mi>P</mi><mo>+</mo><mi>F</mi><mi>P</mi><mo>+</mo><mi>F</mi><mi>N</mi><mo stretchy="false">)</mo><mo>=</mo><mn>16</mn><mo>/</mo><mn>22</mn></mrow></math>。没有预测正例时精确率分母为零，报告必须写明处理方式。</p>
+<p>调低阈值通常能找回更多正例，同时也会增加误报。ROC 曲线以假正率为横轴、召回为纵轴。PR 曲线保留精确率对基准比例的敏感性。当正常订单非常多时，即使只有很小的假正率，复核队列依然可能挤满误报。有固定人力时直接比较前 k 条的命中和召回，并在独立数据上评估选定阈值。</p>
+<h2 id="s2">从二分类到长尾</h2>
+<p>多分类可以把每类轮流当作正类。宏平均先算各类再等权平均，微平均先汇总各类的 TP、FP、FN 再计算。在单标签且每例必选一类时，微平均 F1 就是准确率。若大类 990 例全对，小类 10 例全错，准确率 99%，宏平均召回却只有一半。</p>
+<p>长尾不仅是某两类的比例悬殊，还可能有许多各自很稀少的类别。欠采样头部会丢信息，过采样尾部可能反复记住噪声。重加权提高尾部错误的损失，极端权重也让少量错标支配更新。另一条路是把共同特征从样本丰富的上位类别迁移到细分类别，例如先区分图书与文具，再区分稀少的装帧类型。也可按类表示的相似度建立层次，逐层共享特征，仍要验证共享会不会抹去关键差异。</p>
+<p>按时间或实体分开训练、验证与测试，只在训练阶段重采样。保留真实部署比例，分别报告头、中、尾部的样本数和成绩。将同一读者的重复订单随机散到三份中，可能得到很高的分数，却测不到新读者的效果。</p>
+</div><p class="source-note">第 8 章 · 第 1–14、56–65 页；分类补充 · 第 1–11、53–62 页</p><section class="more"><a class="back" href="mining-09.html"><svg aria-hidden="true" class="icon" fill="none" height="17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="17"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg> FP 树、条件模式基与垂直表</a><a class="link" href="mining-11.html">从熵到一棵决策树<span class="longarr"><svg fill="none" height="15" viewbox="0 0 36 15" width="36"><path d="M0 7.6h34m-6.6-6.3 6.4 6.3-6.4 6.3" stroke="currentColor" stroke-width="1.4"></path></svg></span></a></section></article></main><footer class="frame"><span>©  <em>hyggeZ</em></span><a href="#top">回到顶部 <svg aria-hidden="true" class="icon" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="16"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg></a></footer></body></html>

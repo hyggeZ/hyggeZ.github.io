@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>K 均值怎样一步步下降 · 数据挖掘 · hyggeZ</title><link href="styles.css" rel="stylesheet"/><style>.lesson{width:1120px;margin:89px auto 120px;display:grid;grid-template-columns:207px 740px;gap:102px;align-items:start}
+.toc{font:420 16px/1.4 var(--sans);color:var(--grey)}
+.toc .back{font-size:16px}
+.toc ol{display:flex;flex-direction:column;gap:21px;margin-top:38px;list-style:none}
+.toc li{display:flex;align-items:center;gap:22px;position:relative}
+.toc em{color:#868984;font:15px var(--sans);font-variant-numeric:tabular-nums}
+.toc li.now,.toc li.now em{color:var(--blue);font-weight:550}
+.toc li.now:before{position:absolute;content:'';width:2px;height:21px;left:-16px;background:var(--blue)}
+.leadnum{font-size:16px;letter-spacing:.08em;display:flex;gap:16px;align-items:center;color:var(--blue)}
+.leadnum span{height:1px;width:26px;background:currentColor}
+.lessonbody h1{font-size:55px;margin:16px 0 31px;letter-spacing:.06em}
+.lessonbody p{font:420 19px/2 var(--sans);color:#343733;letter-spacing:.025em;text-align:justify}
+.lessonbody h2{font-size:29px;letter-spacing:.04em;margin:52px 0 21px}
+.lessonbody code{font:16.5px var(--mono);color:var(--blue)}
+.timefig{margin:28px 0 33px;text-align:center}
+.timefig svg{width:94%;font:440 18px var(--sans)}
+figcaption{font:15px/1.75 var(--cn);color:var(--grey)}
+.codebox{background:#f1f2ef;margin:31px 0 26px;padding:19px 30px 30px}
+.codebox .bar,.codebox .bar span{display:flex;align-items:center;justify-content:space-between;gap:7px;font-family:var(--sans);color:var(--grey);font-size:14px}
+.codebox .bar{font:14px var(--mono);margin-bottom:23px}
+.codebox pre{font:16px/1.65 var(--mono);tab-size:4}
+.codebox .k{color:var(--blue)}.codebox .fn{color:#af4420}
+.more{display:flex;align-items:center;justify-content:space-between;margin-top:76px;padding-top:34px;border-top:1px solid var(--line)}
+
+</style><link href="finish.css" rel="stylesheet"/><link href="assets/mark.svg" rel="icon" type="image/svg+xml"/><script defer="" src="script.js"></script><meta content="数据挖掘 · K 均值怎样一步步下降。给四个点 0、2、8、10，请分成两组。把左右两点各分在一起看起来很自然。若改用商品颜色、通常一起购买的关系或空间距离，相似性的含义会改变。聚类结果依赖我们给出的表示和准则。 两种更新各解决一半问题 设簇中心为 m j ，分组为 C j 。K 均值最小" name="description"/></head><body class="crypto-01-page"><header class="frame" id="top"><a class="brand" href="index.html">hyggeZ</a><nav aria-label="网站导航"><a href="index.html">首页</a><a aria-current="page" class="active" href="stacks.html">技术栈</a><a href="map.html">交叉图</a><a href="essays.html">随笔</a><a aria-label="搜索笔记" class="search" href="search.html"><svg aria-hidden="true" class="icon" fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="21"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg></a><a class="gh" href="https://github.com/hyggeZ" rel="noopener noreferrer" target="_blank">GitHub <svg aria-hidden="true" class="icon" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24" width="16"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a></nav><button aria-controls="smallnav" aria-expanded="false" aria-label="打开导航" class="menu"><svg aria-hidden="true" class="icon" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="24"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg><svg aria-hidden="true" class="icon" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="24"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button><div hidden="" id="smallnav"><a href="index.html">首页</a><a aria-current="page" class="active" href="stacks.html">技术栈</a><a href="map.html">交叉图</a><a href="essays.html">随笔</a><a href="search.html">搜索 <svg aria-hidden="true" class="icon" fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="18"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg></a><a class="gh" href="https://github.com/hyggeZ" rel="noopener noreferrer" target="_blank">GitHub <svg aria-hidden="true" class="icon" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24" width="16"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a></div></header><main class="lesson course"><aside class="toc"><a class="back" href="mining.html"><svg aria-hidden="true" class="icon" fill="none" height="17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="17"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg> 数据挖掘目录</a><ol><li class=""><a href="mining-01.html"><em>01</em><span>从问题到一次可靠的比较</span></a></li><li class=""><a href="mining-02.html"><em>02</em><span>属性、分位数与图形</span></a></li><li class=""><a href="mining-03.html"><em>03</em><span>相似性要服从属性的含义</span></a></li><li class=""><a href="mining-04.html"><em>04</em><span>清洗、集成与相关分析</span></a></li><li class=""><a href="mining-05.html"><em>05</em><span>编码、缩放与特征选择</span></a></li><li class=""><a href="mining-06.html"><em>06</em><span>PCA 的投影与其他低维表示</span></a></li><li class=""><a href="mining-07.html"><em>07</em><span>支持度、置信度与提升度</span></a></li><li class=""><a href="mining-08.html"><em>08</em><span>Apriori 如何逐层删去候选</span></a></li><li class=""><a href="mining-09.html"><em>09</em><span>FP 树、条件模式基与垂直表</span></a></li><li class=""><a href="mining-10.html"><em>10</em><span>混淆矩阵、阈值与长尾</span></a></li><li class=""><a href="mining-11.html"><em>11</em><span>从熵到一棵决策树</span></a></li><li class=""><a href="mining-12.html"><em>12</em><span>支持向量机的间隔与对偶</span></a></li><li class=""><a href="mining-13.html"><em>13</em><span>装袋、堆叠与逐轮加权</span></a></li><li class="now"><a aria-current="page" href="mining-14.html"><em>14</em><span>K 均值怎样一步步下降</span></a></li><li class=""><a href="mining-15.html"><em>15</em><span>DBSCAN 从核心点向外扩展</span></a></li><li class=""><a href="mining-16.html"><em>16</em><span>局部密度和离群因子</span></a></li><li class=""><a href="mining-17.html"><em>17</em><span>层次聚类与异常的多种解释</span></a></li><li class=""><a href="mining-18.html"><em>18</em><span>最小二乘、曲线与误差</span></a></li><li class=""><a href="mining-19.html"><em>19</em><span>时间顺序、平稳性与 AR、MA</span></a></li><li class=""><a href="mining-20.html"><em>20</em><span>差分、定阶与滚动验证</span></a></li></ol></aside><article class="lessonbody"><div class="leadnum">数据挖掘 · 14<span></span>聚类与异常</div><h1>K 均值怎样一步步下降</h1><div class="prosebody"><p>给四个点 0、2、8、10，请分成两组。把左右两点各分在一起看起来很自然。若改用商品颜色、通常一起购买的关系或空间距离，相似性的含义会改变。聚类结果依赖我们给出的表示和准则。</p>
+<h2 id="s1">两种更新各解决一半问题</h2>
+<p>设簇中心为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>m</mi><mi>j</mi></msub></mrow></math>，分组为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>C</mi><mi>j</mi></msub></mrow></math>。K 均值最小化簇内平方和</p>
+<div class="equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>J</mi><mo>=</mo><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mrow><mi>K</mi></mrow></munderover><munder><mo>∑</mo><mrow><mi>x</mi><mo>∈</mo><msub><mi>C</mi><mi>j</mi></msub></mrow></munder><mo fence="false" stretchy="false">‖</mo><mi>x</mi><mo>−</mo><msub><mi>m</mi><mi>j</mi></msub><msup><mo fence="false" stretchy="false">‖</mo><mn>2</mn></msup><mo>.</mo></mrow></math></div>
+<p>固定中心，每个点独立选最近中心，任何改派到更远中心的做法都会增加目标。固定分组，利用偏差平方和分解，簇均值使本簇贡献最小。两步都不会增大 J。固定平局处理并在分组稳定时停止，得到局部解，未必达到全局最小。</p>
+<p>从 0、2 出发，第一轮分成 {0} 与 {2,8,10}，旧中心下代价为 0+0+36+64=100。更新到 0 与 20/3。新分界为 10/3，2 移到左边，中心更新到 1 和 9，最终代价为 4。初值若重合，某簇可能为空，可把离现有中心很远的点重新用作中心。多次重启并比较结果有助于发现不稳定。</p>
+<p class="runhint">保存为 <code>main.cpp</code>，用 <code>g++ -std=c++17 main.cpp -o main</code> 编译，运行生成的程序。</p><div class="codebox"><div class="bar" title="保存为 main.cpp 后执行 g++ -std=c++17 main.cpp -o main">C++17<button class="copyit" type="button">复制</button></div><pre tabindex="0"><code>#include &lt;algorithm&gt;
+#include &lt;array&gt;
+#include &lt;cmath&gt;
+#include &lt;iostream&gt;
+using namespace std;
+int main(){
+    array&lt;double,4&gt; x{0,2,8,10};
+    double a=0,b=2;
+    for(int it=0;it&lt;30;++it){
+        double sa=0,sb=0; int na=0,nb=0;
+        for(double v:x){
+            if(abs(v-a)&lt;=abs(v-b)){sa+=v;++na;}
+            else {sb+=v;++nb;}
+        }
+        if(!na || !nb) return 1;
+        double u=sa/na,v=sb/nb;
+        if(abs(u-a)+abs(v-b)&lt;1e-10) break;
+        a=u;b=v;
+    }
+    double cost=0;
+    for(double v:x) cost+=min((v-a)*(v-a),(v-b)*(v-b));
+    cout &lt;&lt; a &lt;&lt; ' ' &lt;&lt; b &lt;&lt; ' ' &lt;&lt; cost;
+}</code></pre></div>
+<div class="codebox"><div class="bar">运行结果<button class="copyit" type="button">复制</button></div><pre tabindex="0"><code>1 9 4</code></pre></div>
+<h2 id="s2">怎样评价没有标签的结果</h2>
+<p>全局均值是 5，总平方和为 68。中心到总均值的平方按簇大小加权得到组间平方和 64，加上组内 4 正好还原总量。K 增大能让组内误差继续减小，直至每点一簇。因此要在同一预处理下比较拐点、不同初值稳定性和业务解释。</p>
+<p>轮廓系数对每个非单点簇中的样本取同簇其他点平均距离 a，取到各异簇的平均距离中最小的 b，算 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false">(</mo><mi>b</mi><mo>−</mo><mi>a</mi><mo stretchy="false">)</mo><mo>/</mo><mo>max</mo><mo stretchy="false">(</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo stretchy="false">)</mo></mrow></math>。点 2 的 a=2，b=7，得 5/7。负值提示它可能更接近别簇。单点簇通常约定为零。有真实分组时可按每簇最大同类人数求和再除总人数得到纯度，但过度切细也会提高纯度。K 均值适合近似球团，对细长弯曲簇和离群均值很敏感。</p>
+</div><p class="source-note">第 10 章聚类 · 第 1–30、76–83 页</p><section class="more"><a class="back" href="mining-13.html"><svg aria-hidden="true" class="icon" fill="none" height="17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="17"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg> 装袋、堆叠与逐轮加权</a><a class="link" href="mining-15.html">DBSCAN 从核心点向外扩展<span class="longarr"><svg fill="none" height="15" viewbox="0 0 36 15" width="36"><path d="M0 7.6h34m-6.6-6.3 6.4 6.3-6.4 6.3" stroke="currentColor" stroke-width="1.4"></path></svg></span></a></section></article></main><footer class="frame"><span>©  <em>hyggeZ</em></span><a href="#top">回到顶部 <svg aria-hidden="true" class="icon" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="16"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg></a></footer></body></html>
