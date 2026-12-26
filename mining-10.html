@@ -47,7 +47,9 @@ figcaption{font:15px/1.75 var(--cn);color:var(--grey)}
 </tr>
 </tbody>
 </table></div>
-<p>准确率为 (8+86)/100。精确率以报出的为分母，等于 8/12。召回率以真实正例为分母，等于 8/10。真负率为 86/90，假正率为 4/90。两种正例指标的调和平均 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>F</mi><mn>1</mn></msub><mo>=</mo><mn>2</mn><mi>T</mi><mi>P</mi><mo>/</mo><mo stretchy="false">(</mo><mn>2</mn><mi>T</mi><mi>P</mi><mo>+</mo><mi>F</mi><mi>P</mi><mo>+</mo><mi>F</mi><mi>N</mi><mo stretchy="false">)</mo><mo>=</mo><mn>16</mn><mo>/</mo><mn>22</mn></mrow></math>。没有预测正例时精确率分母为零，报告必须写明处理方式。</p>
+<p>准确率为 (8+86)/100。精确率以报出的为分母，等于 8/12。召回率以真实正例为分母，等于 8/10。真负率为 86/90，假正率为 4/90。把精确率和召回率代入调和平均，约去公因子，得到</p>
+<div class="equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>F</mi><mn>1</mn></msub><mo>=</mo><mfrac><mrow><mn>2</mn><mi>T</mi><mi>P</mi></mrow><mrow><mn>2</mn><mi>T</mi><mi>P</mi><mo>+</mo><mi>F</mi><mi>P</mi><mo>+</mo><mi>F</mi><mi>N</mi></mrow></mfrac><mo>=</mo><mfrac><mrow><mn>16</mn></mrow><mrow><mn>22</mn></mrow></mfrac><mo>.</mo></mrow></math></div>
+<p>没有预测正例时精确率分母为零，报告必须写明处理方式。</p>
 <p>调低阈值通常能找回更多正例，同时也会增加误报。ROC 曲线以假正率为横轴、召回为纵轴。PR 曲线保留精确率对基准比例的敏感性。当正常订单非常多时，即使只有很小的假正率，复核队列依然可能挤满误报。有固定人力时直接比较前 k 条的命中和召回，并在独立数据上评估选定阈值。</p>
 <h2 id="s2">从二分类到长尾</h2>
 <p>多分类可以把每类轮流当作正类。宏平均先算各类再等权平均，微平均先汇总各类的 TP、FP、FN 再计算。在单标签且每例必选一类时，微平均 F1 就是准确率。若大类 990 例全对，小类 10 例全错，准确率 99%，宏平均召回却只有一半。</p>

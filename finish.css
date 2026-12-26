@@ -338,3 +338,18 @@ body{min-width:0}
 .topics b{width:100%;font-size:18px}
 .topics a{font-size:14px}
 }
+.atlas .switch a.current{display:flex;color:var(--blue);font-weight:600}
+.atlas .switch a{min-height:40px}
+.chart:has(.chosen:not([data-key=algorithms])) [data-key=algorithms] circle{fill:#133cb1}
+.chart .phoneGraph:has(.chosen:not([data-key=algorithms])) circle[filter]:has(+ text[data-key=algorithms]){fill:#143ab1}
+@media(max-width:760px){
+ .atlas .switch{gap:16px;padding-top:0}
+ .atlas .switch svg{display:none}
+ .atlas .maptitle h1{font-size:clamp(25px,7.5vw,36px)}
+}
+@media(max-width:359px){.atlas .switch{gap:10px;font-size:13px}}
+@media(min-width:761px){
+ .course .toc{max-height:none;overflow:visible;padding-bottom:0}
+ .course .toc ol{position:relative;margin-left:-22px;padding:2px 4px 10px 22px;max-height:max(140px,calc(100vh - 305px));overflow-y:auto;scrollbar-width:thin;scrollbar-color:#d8d9d3 transparent}
+ .course .toc li{flex-shrink:0}
+}

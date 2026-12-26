@@ -1,4 +1,4 @@
-const mapLabels={"HTTPS": "https", "Go 语言": "go", "前端基础": "web", "密码学": "crypto", "net/http": "http", "Fetch API": "fetch", "TLS": "tls", "数字证书": "cert", "HTTP 客户端": "client", "数字签名": "sign", "RAG": "notes", "量子信息": "quantum", "软件工程": "software", "数据挖掘": "mining", "数值计算": "numerical", "数字设计": "digital", "密码学原理与实践": "cryptography"};
+const mapLabels={"HTTPS": "https", "Go 语言": "go", "前端基础": "web", "密码学": "crypto", "net/http": "http", "Fetch API": "fetch", "TLS": "tls", "数字证书": "cert", "HTTP 客户端": "client", "数字签名": "sign", "RAG": "notes", "量子信息": "quantum", "软件工程": "software", "数据挖掘": "mining", "数值计算": "numerical", "数字设计": "digital", "密码学原理与实践": "cryptography", "算法": "algorithms", "正交投影": "projection", "信息量": "bits", "随机性": "randomness"};
 'use strict';
 const $=(s,root=document)=>root.querySelector(s);
 const all=(s,root=document)=>[...root.querySelectorAll(s)];
@@ -63,14 +63,34 @@ if($('.chart')){
  const group=text.closest('g')||text;
  const node=group.localName==='g'?group:text;
  node.setAttribute('role','link');node.setAttribute('tabindex','0');node.setAttribute('aria-label',text.textContent+' 关联阅读');node.dataset.key=key
- const visit=()=>{history.pushState(null,'','#'+key);selectTopic(true)}
+ const visit=()=>{if(location.hash!=='#'+node.dataset.key)history.pushState(null,'','#'+node.dataset.key);selectTopic(true)}
  node.addEventListener('click',visit);node.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();visit()}}
  if(group===text&&text.previousElementSibling?.localName==='circle'){text.previousElementSibling.onclick=visit;text.previousElementSibling.style.cursor='pointer'}
+ }
+ const labels=all('.chart text[data-course]')
+ const courseIds=new Set(labels.map(t=>t.dataset.id))
+ for(const tab of all('.switch a'))tab.onclick=e=>{
+  if(e.ctrlKey||e.shiftKey||e.metaKey||e.altKey)return
+  e.preventDefault()
+  if(tab.hash!==location.hash)history.pushState(null,'',tab.hash)
+  selectTopic()
  }
  function selectTopic(scroll=false){
  const id=location.hash.slice(1),isList=id==='list',focus=Object.values(mapLabels).includes(id)?id:'https'
  list.hidden=!isList;chart.hidden=detail.hidden=isList
- $('#graphBtn').classList.toggle('current',!isList);$('#listBtn').classList.toggle('current',isList)
+ const courses=courseIds.has(focus)
+ const active=isList?'listBtn':courses?'courseBtn':'graphBtn'
+ for(const tab of all('.switch a')){
+  tab.classList.toggle('current',tab.id===active)
+  tab.setAttribute('aria-current',tab.id===active?'true':'false')
+ }
+ for(const t of labels){
+  const caption=courses?t.dataset.course:t.dataset.network
+  const node=t.closest('[data-key]')
+  node.dataset.key=mapLabels[caption]
+  t.textContent=caption==='密码学原理与实践'?'密码学':caption
+  node.setAttribute('aria-label',caption+' 关联阅读')
+ }
  for(const t of all('[data-info]'))t.hidden=t.dataset.info!==focus
  for(const n of all('[data-key]')){const yes=n.dataset.key===focus;n.classList.toggle('chosen',yes);n.setAttribute('aria-current',yes?'true':'false')}
  if(scroll&&!isList)detail.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'})
@@ -110,7 +130,12 @@ function routeLegacy() {
 window.addEventListener('hashchange',routeLegacy);routeLegacy()
 
 const here=document.querySelector('.course .toc li.now')
-if(here&&here.parentNode&&here.offsetParent){
- const side=here.closest('.toc')
- if(side && side.scrollHeight>side.clientHeight)side.scrollTop=here.offsetTop-side.clientHeight/2
+if(here){
+ const side=here.parentNode
+ const locate=()=>{
+  if(side.clientHeight&&side.scrollHeight>side.clientHeight)side.scrollTop=here.offsetTop-(side.clientHeight-here.offsetHeight)/2
+ }
+ locate()
+ document.fonts.ready.then(locate)
+ window.addEventListener('resize',locate)
 }
