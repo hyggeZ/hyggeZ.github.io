@@ -151,6 +151,26 @@ if(here){
    }
    if(sections.length)sections.at(-1).append(node)
   }
+  const steps=[],start=[],pieces=[]
+  sections.forEach((s,i)=>{
+   start[i]=steps.length
+   const lines=[]
+   let line=null
+   for(const node of s.children){
+    if(node.matches('h3')){line=[];lines.push(line)}
+    if(line)line.push(node)
+   }
+   if(lines.length===0){
+    const list=s.querySelector(':scope > ol')
+    if(list)for(const item of list.children)lines.push([item])
+   }
+   if(!lines.length)lines.push([])
+   lines.forEach((nodes,j)=>{
+    const id=steps.length
+    for(const el of nodes)pieces.push({el,id})
+    steps.push({i,j,nodes})
+   })
+  })
   let pos=0,one=false
   const nav=document.createElement('nav'),bar=document.createElement('div')
   nav.className='readsteps';nav.setAttribute('aria-label','本篇步骤')
@@ -159,24 +179,40 @@ if(here){
    const el=document.createElement('button');el.type='button';el.textContent=label
    el.onclick=fn;parent.append(el);return el
   }
-  const mode=btn(nav,'逐步阅读',()=>{one=!one;show(pos,false)})
-  const choices=sections.map((s,i)=>btn(nav,s.firstElementChild.textContent,()=>show(i,true)))
+  const mode=btn(nav,'逐步阅读',()=>{one=!one;show(pos,one)})
+  const choices=sections.map((s,i)=>btn(nav,s.firstElementChild.textContent,()=>show(start[i],true)))
   prior.after(nav);body.append(bar)
   const back=btn(bar,'← 上一步',()=>show(pos-1,true))
   const count=bar.appendChild(document.createElement('span'))
   count.setAttribute('aria-live','polite')
-  const next=btn(bar,'下一步 →',()=>{if(pos+1<sections.length)show(pos+1,true);else{one=false;show(0,false);nav.scrollIntoView({block:'start'})}})
+  const next=btn(bar,'下一步 →',()=>{if(pos+1<steps.length)show(pos+1,true);else{one=false;show(0,false);nav.scrollIntoView({block:'start'})}})
   function show(index,scroll){
-   pos=Math.max(0,Math.min(index,sections.length-1))
+   const previous=steps[pos].i
+   pos=Math.max(0,Math.min(index,steps.length-1))
+   const current=steps[pos]
+   const section=sections[current.i]
    mode.setAttribute('aria-pressed',one);mode.textContent=one?'阅读全篇':'逐步阅读'
-   sections.forEach((s,i)=>{s.hidden=one&&pos!==i;choices[i].setAttribute('aria-current',one&&i===pos?'step':'false')})
-   bar.hidden=!one;back.disabled=pos===0;count.textContent=(pos+1)+' / '+sections.length
-   next.textContent=pos===sections.length-1?'回看全篇':'下一步 →'
+   sections.forEach((s,i)=>{s.hidden=one&&current.i!==i;choices[i].setAttribute('aria-current',one&&i===current.i?'step':'false')})
+   for(const {el,id} of pieces){
+    el.hidden=one&&id!==pos
+    if(el.localName==='li'){
+     if(one)el.value=steps[id].j+1
+     else el.removeAttribute('value')
+    }
+   }
+   bar.hidden=!one;back.disabled=pos===0;count.textContent=(pos+1)+' / '+steps.length
+   next.textContent=pos===steps.length-1?'回看全篇':'下一步 →'
    if(scroll){
-    const h=sections[pos].firstElementChild;h.tabIndex=-1;h.focus({preventScroll:true});h.scrollIntoView({block:'start'})
+    const h=section.firstElementChild
+    const focus=one&&current.nodes.length?current.nodes[0]:h
+    focus.tabIndex=-1;focus.focus({preventScroll:true})
+    const tall=one&&section.getBoundingClientRect().height+bar.offsetHeight>innerHeight-55
+    const anchor=tall&&previous===current.i?focus:h
+    anchor.scrollIntoView({block:'start'})
+    if(one&&current.nodes.length&&bar.getBoundingClientRect().bottom>innerHeight-12&&bar.getBoundingClientRect().bottom-focus.getBoundingClientRect().top<innerHeight-44)bar.scrollIntoView({block:'end'})
    }
    window.dispatchEvent(new Event('scroll'))
   }
-  window.addEventListener('hashchange',()=>{const i=sections.findIndex(s=>'#'+s.firstElementChild.id===location.hash);if(i>=0)show(i,true)})
+  window.addEventListener('hashchange',()=>{const i=sections.findIndex(s=>'#'+s.firstElementChild.id===location.hash);if(i>=0)show(start[i],true)})
  }
 }

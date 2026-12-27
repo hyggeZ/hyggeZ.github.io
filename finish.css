@@ -354,6 +354,10 @@ body{min-width:0}
  .course .toc li{flex-shrink:0}
 }
 
+.course .lessonpart [hidden]{display:none!important}
+.course .lessonpart :is(h3,li)[tabindex]{scroll-margin-top:24px;outline:none}
+.course .walk{padding-bottom:22px;scroll-margin-bottom:10px}
+@media print{.course .lessonpart [hidden]{display:revert!important}}
 .course .flowpic{margin:24px 0 36px;padding:18px 0;border-block:1px solid var(--line);text-align:center}
 .course .flowgraph{display:block;max-width:100%;width:414px;height:auto;margin:auto;font-family:var(--sans);letter-spacing:0}
 .course .lessonpart ol{padding-left:1.55em;margin:22px 0}
