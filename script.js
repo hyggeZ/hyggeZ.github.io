@@ -191,6 +191,10 @@ if(here){
    pos=Math.max(0,Math.min(index,steps.length-1))
    const current=steps[pos]
    const section=sections[current.i]
+   for(const node of body.querySelectorAll('.crypto-figure [data-stage]')){
+    const active=one&&section.contains(node)&&Number(node.dataset.stage)===current.j+1
+    node.classList.toggle('active-stage',active)
+   }
    mode.setAttribute('aria-pressed',one);mode.textContent=one?'阅读全篇':'逐步阅读'
    sections.forEach((s,i)=>{s.hidden=one&&current.i!==i;choices[i].setAttribute('aria-current',one&&i===current.i?'step':'false')})
    for(const {el,id} of pieces){
@@ -207,7 +211,7 @@ if(here){
     const focus=one&&current.nodes.length?current.nodes[0]:h
     focus.tabIndex=-1;focus.focus({preventScroll:true})
     const tall=one&&section.getBoundingClientRect().height+bar.offsetHeight>innerHeight-55
-    const anchor=tall&&previous===current.i?focus:h
+    const anchor=tall&&previous===current.i&&!section.querySelector('.crypto-figure')?focus:h
     anchor.scrollIntoView({block:'start'})
     if(one&&current.nodes.length&&bar.getBoundingClientRect().bottom>innerHeight-12&&bar.getBoundingClientRect().bottom-focus.getBoundingClientRect().top<innerHeight-44)bar.scrollIntoView({block:'end'})
    }

@@ -354,6 +354,32 @@ body{min-width:0}
  .course .toc li{flex-shrink:0}
 }
 
+.course .prosebody p.short-paragraph{margin-top:12px;text-align:left}
+.course .prosebody .guide+p{font-size:16px;line-height:1.8;text-align:left;margin:18px 0}
+.course .prosebody .lessonpart p{line-height:1.85;text-align:left}
+.course .prosebody .lessonpart .worked{line-height:1.95}
+.course .prosebody .lessonpart h2{margin-top:38px}
+.course .guide{margin:26px 0 24px;padding:0 0 4px;border-top:2px solid #2347a1}
+.course .guide dl{margin:0}
+.course .guide dt,.course .prosebody .guide h3{font:600 16px/1.7 var(--sans);color:#183e9e;margin:18px 0 5px}
+.course .guide dd{margin:0}
+.course .prosebody .guide p,.course .prosebody .guide li{font:400 17px/1.85 var(--sans);margin:0;text-align:left}
+.course .guide ol{margin:8px 0 0;padding-left:1.62em}
+.course .guide li{padding-left:6px}
+.course .guide li::marker{color:#183e9e;font-weight:600}
+.course .guide math{max-width:100%;overflow-x:auto;vertical-align:middle}
+.course .prosebody .worked{text-align:left}
+.course .prosebody .prior+p{font-size:16px;text-align:left;margin:18px 0}
+@media(max-width:760px){.course .prosebody .guide p,.course .prosebody .guide li{font-size:16px}.course .guide dt,.course .prosebody .guide h3{font-size:15px}}
+.course .crypto-figure{margin:24px 0 30px;padding:18px 0 22px;border-block:1px solid var(--line)}
+.course .crypto-figure figcaption{font:550 17px/1.6 var(--cn);color:var(--ink);text-align:center;margin-bottom:19px}
+.course .crypto-figure svg{display:block;width:100%;max-width:448px;height:auto;margin:auto;font-family:var(--sans);letter-spacing:0}
+.course .crypto-figure .active-stage rect{fill:#ffead9;stroke:#ce4716;stroke-width:1.8}
+.course .crypto-figure .active-stage text{fill:#a22d09;font-weight:600}
+.course .crypto-figure .active-stage path{stroke:#cf4211;stroke-width:2.4}
+.course .crypto-figure+.crypto-figure{border-top:0;margin-top:-16px}
+@media(max-width:760px){.course .crypto-figure figcaption{font-size:16px}.course .crypto-figure{margin:16px 0 22px;padding:12px 0}}
+@media print{.course .crypto-figure{break-inside:avoid}}
 .course .lessonpart [hidden]{display:none!important}
 .course .lessonpart :is(h3,li)[tabindex]{scroll-margin-top:24px;outline:none}
 .course .walk{padding-bottom:22px;scroll-margin-bottom:10px}
