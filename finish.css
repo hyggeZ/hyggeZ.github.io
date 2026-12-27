@@ -354,6 +354,11 @@ body{min-width:0}
  .course .toc li{flex-shrink:0}
 }
 
+.course .flowpic{margin:24px 0 36px;padding:18px 0;border-block:1px solid var(--line);text-align:center}
+.course .flowgraph{display:block;max-width:100%;width:414px;height:auto;margin:auto;font-family:var(--sans);letter-spacing:0}
+.course .lessonpart ol{padding-left:1.55em;margin:22px 0}
+.course .lessonpart ol li{padding:2px 0 5px 6px}
+.course .lessonpart ol li::marker{color:var(--blue);font-weight:620}
 .course .prior,.course .readsteps,.course .walk{font:15px/1.8 var(--sans);color:#60645f}
 .course .prior{padding-top:20px;border-top:1px solid var(--line)}
 .course .prior b{font-weight:550;color:var(--ink);margin-right:18px}
