@@ -139,3 +139,44 @@ if(here){
  document.fonts.ready.then(locate)
  window.addEventListener('resize',locate)
 }
+
+{
+ const prior=document.querySelector('.prosebody .prior')
+ if(prior){
+  const body=prior.parentElement,sections=[]
+  for(const node of Array.from(body.children)){
+   if(node.localName==='h2'){
+    const part=document.createElement('section')
+    part.className='lessonpart';node.before(part);sections.push(part)
+   }
+   if(sections.length)sections.at(-1).append(node)
+  }
+  let pos=0,one=false
+  const nav=document.createElement('nav'),bar=document.createElement('div')
+  nav.className='readsteps';nav.setAttribute('aria-label','本篇步骤')
+  bar.className='walk';bar.hidden=true
+  const btn=(parent,label,fn)=>{
+   const el=document.createElement('button');el.type='button';el.textContent=label
+   el.onclick=fn;parent.append(el);return el
+  }
+  const mode=btn(nav,'逐步阅读',()=>{one=!one;show(pos,false)})
+  const choices=sections.map((s,i)=>btn(nav,s.firstElementChild.textContent,()=>show(i,true)))
+  prior.after(nav);body.append(bar)
+  const back=btn(bar,'← 上一步',()=>show(pos-1,true))
+  const count=bar.appendChild(document.createElement('span'))
+  count.setAttribute('aria-live','polite')
+  const next=btn(bar,'下一步 →',()=>{if(pos+1<sections.length)show(pos+1,true);else{one=false;show(0,false);nav.scrollIntoView({block:'start'})}})
+  function show(index,scroll){
+   pos=Math.max(0,Math.min(index,sections.length-1))
+   mode.setAttribute('aria-pressed',one);mode.textContent=one?'阅读全篇':'逐步阅读'
+   sections.forEach((s,i)=>{s.hidden=one&&pos!==i;choices[i].setAttribute('aria-current',one&&i===pos?'step':'false')})
+   bar.hidden=!one;back.disabled=pos===0;count.textContent=(pos+1)+' / '+sections.length
+   next.textContent=pos===sections.length-1?'回看全篇':'下一步 →'
+   if(scroll){
+    const h=sections[pos].firstElementChild;h.tabIndex=-1;h.focus({preventScroll:true});h.scrollIntoView({block:'start'})
+   }
+   window.dispatchEvent(new Event('scroll'))
+  }
+  window.addEventListener('hashchange',()=>{const i=sections.findIndex(s=>'#'+s.firstElementChild.id===location.hash);if(i>=0)show(i,true)})
+ }
+}

@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>中国剩余定理的构造与唯一性 · 密码学原理与实践 · hyggeZ</title><link href="styles.css" rel="stylesheet"/><style>.lesson{width:1120px;margin:89px auto 120px;display:grid;grid-template-columns:207px 740px;gap:102px;align-items:start}
+.toc{font:420 16px/1.4 var(--sans);color:var(--grey)}
+.toc .back{font-size:16px}
+.toc ol{display:flex;flex-direction:column;gap:21px;margin-top:38px;list-style:none}
+.toc li{display:flex;align-items:center;gap:22px;position:relative}
+.toc em{color:#868984;font:15px var(--sans);font-variant-numeric:tabular-nums}
+.toc li.now,.toc li.now em{color:var(--blue);font-weight:550}
+.toc li.now:before{position:absolute;content:'';width:2px;height:21px;left:-16px;background:var(--blue)}
+.leadnum{font-size:16px;letter-spacing:.08em;display:flex;gap:16px;align-items:center;color:var(--blue)}
+.leadnum span{height:1px;width:26px;background:currentColor}
+.lessonbody h1{font-size:55px;margin:16px 0 31px;letter-spacing:.06em}
+.lessonbody p{font:420 19px/2 var(--sans);color:#343733;letter-spacing:.025em;text-align:justify}
+.lessonbody h2{font-size:29px;letter-spacing:.04em;margin:52px 0 21px}
+.lessonbody code{font:16.5px var(--mono);color:var(--blue)}
+.timefig{margin:28px 0 33px;text-align:center}
+.timefig svg{width:94%;font:440 18px var(--sans)}
+figcaption{font:15px/1.75 var(--cn);color:var(--grey)}
+.codebox{background:#f1f2ef;margin:31px 0 26px;padding:19px 30px 30px}
+.codebox .bar,.codebox .bar span{display:flex;align-items:center;justify-content:space-between;gap:7px;font-family:var(--sans);color:var(--grey);font-size:14px}
+.codebox .bar{font:14px var(--mono);margin-bottom:23px}
+.codebox pre{font:16px/1.65 var(--mono);tab-size:4}
+.codebox .k{color:var(--blue)}.codebox .fn{color:#af4420}
+.more{display:flex;align-items:center;justify-content:space-between;margin-top:76px;padding-top:34px;border-top:1px solid var(--line)}
+
+</style><link href="finish.css" rel="stylesheet"/><link href="assets/mark.svg" rel="icon" type="image/svg+xml"/><script defer="" src="script.js"></script><meta content="密码学原理与实践 · 中国剩余定理的构造与唯一性。一袋糖按 7 颗一组分，最后剩 3 颗。按 11 颗一组分，最后剩 2 颗。袋中至少有几颗？若多出 77 颗，两次分组的余数会不会改变？这两个问题分别对应定理中的存在性与唯一性。 先备知识 同余、互素、贝祖等式和逆元 先试一次，找到真正要证" name="description"/></head><body class="crypto-01-page"><header class="frame" id="top"><a class="brand" href="index.html">hyggeZ</a><nav aria-label="网站导航"><a href="index.html">首页</a><a aria-current="page" class="active" href="stacks.html">技术栈</a><a href="map.html">交叉图</a><a href="essays.html">随笔</a><a aria-label="搜索笔记" class="search" href="search.html"><svg aria-hidden="true" class="icon" fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="21"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg></a><a class="gh" href="https://github.com/hyggeZ" rel="noopener noreferrer" target="_blank">GitHub <svg aria-hidden="true" class="icon" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24" width="16"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a></nav><button aria-controls="smallnav" aria-expanded="false" aria-label="打开导航" class="menu"><svg aria-hidden="true" class="icon" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="24"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg><svg aria-hidden="true" class="icon" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="24"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button><div hidden="" id="smallnav"><a href="index.html">首页</a><a aria-current="page" class="active" href="stacks.html">技术栈</a><a href="map.html">交叉图</a><a href="essays.html">随笔</a><a href="search.html">搜索 <svg aria-hidden="true" class="icon" fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="18"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg></a><a class="gh" href="https://github.com/hyggeZ" rel="noopener noreferrer" target="_blank">GitHub <svg aria-hidden="true" class="icon" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24" width="16"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a></div></header><main class="lesson course"><aside class="toc"><a class="back" href="cryptography.html"><svg aria-hidden="true" class="icon" fill="none" height="17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="17"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg> 密码学原理与实践目录</a><ol><li class=""><a href="cryptography-01.html"><em>01</em><span>从一份发布公告辨认安全目标</span></a></li><li class=""><a href="cryptography-02.html"><em>02</em><span>密钥、随机数和口令的生命周期</span></a></li><li class=""><a href="cryptography-03.html"><em>03</em><span>Feistel 结构和 DES 的历史接口</span></a></li><li class=""><a href="cryptography-04.html"><em>04</em><span>AES 的状态矩阵和轮变换</span></a></li><li class=""><a href="cryptography-05.html"><em>05</em><span>从分组模式到认证加密</span></a></li><li class=""><a href="cryptography-06.html"><em>06</em><span>摘要、分块与 HMAC</span></a></li><li class=""><a href="cryptography-20.html"><em>07</em><span>同余、约分与逆元的存在条件</span></a></li><li class=""><a href="cryptography-21.html"><em>08</em><span>扩展欧几里得算法与贝祖等式</span></a></li><li class="now"><a aria-current="page" href="cryptography-22.html"><em>09</em><span>中国剩余定理的构造与唯一性</span></a></li><li class=""><a href="cryptography-23.html"><em>10</em><span>费马小定理、欧拉函数与快速幂</span></a></li><li class=""><a href="cryptography-24.html"><em>11</em><span>群、生成元与有限域里的除法</span></a></li><li class=""><a href="cryptography-25.html"><em>12</em><span>拉格朗日插值，从三个点恢复常数项</span></a></li><li class=""><a href="cryptography-07.html"><em>13</em><span>RSA 的正确性和消息编码</span></a></li><li class=""><a href="cryptography-08.html"><em>14</em><span>群运算、ElGamal 与承诺</span></a></li><li class=""><a href="cryptography-09.html"><em>15</em><span>签名的是哪一段字节</span></a></li><li class=""><a href="cryptography-10.html"><em>16</em><span>签名家族与一次实际验签</span></a></li><li class=""><a href="cryptography-11.html"><em>17</em><span>椭圆曲线上的点与标准接口</span></a></li><li class=""><a href="cryptography-12.html"><em>18</em><span>电子交易的双重签名与电子现金</span></a></li><li class=""><a href="cryptography-13.html"><em>19</em><span>从全员同意到门限分享</span></a></li><li class=""><a href="cryptography-14.html"><em>20</em><span>可验证份额与远程游戏</span></a></li><li class=""><a href="cryptography-15.html"><em>21</em><span>零知识证明的三个条件</span></a></li><li class=""><a href="cryptography-16.html"><em>22</em><span>承诺、挑战与响应</span></a></li><li class=""><a href="cryptography-17.html"><em>23</em><span>预分配、分发与密钥协商</span></a></li><li class=""><a href="cryptography-18.html"><em>24</em><span>Kerberos 的票据为什么分两层</span></a></li><li class=""><a href="cryptography-19.html"><em>25</em><span>证书路径、信任网与 TLS</span></a></li></ol></aside><article class="lessonbody"><div class="leadnum">密码学原理与实践 · 09<span></span>整数与有限运算</div><h1>中国剩余定理的构造与唯一性</h1><div class="prosebody"><p>一袋糖按 7 颗一组分，最后剩 3 颗。按 11 颗一组分，最后剩 2 颗。袋中至少有几颗？若多出 77 颗，两次分组的余数会不会改变？这两个问题分别对应定理中的存在性与唯一性。</p><div class="prior"><b>先备知识</b>同余、互素、贝祖等式和逆元</div>
+<h2 id="s1">先试一次，找到真正要证明的事</h2>
+<p>第一个条件把答案限制在 3、10、17、24、31……第二个条件筛到 24。验算 24=3×7+3=2×11+2。继续往下还会遇到 101。原来「唯一」必须说明在多大的范围内唯一。</p>
+<p><strong>中国剩余定理。</strong> 设 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>m</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>m</mi><mi>k</mi></msub></mrow></math> 是大于 1 的整数，任意两个不同的模数互素。给定任意整数 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>a</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>a</mi><mi>k</mi></msub></mrow></math>，同余组 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>x</mi><mo>≡</mo><msub><mi>a</mi><mi>i</mi></msub><mspace width="1em"></mspace><mo>(</mo><mi>mod</mi><mspace width="0.333em"></mspace><mrow><msub><mi>m</mi><mi>i</mi></msub></mrow><mo>)</mo></mrow></math> 一定有解，且模 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>M</mi><mo>=</mo><msub><mi>m</mi><mn>1</mn></msub><mo>⋯</mo><msub><mi>m</mi><mi>k</mi></msub></mrow></math> 恰有一个解类。也就是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>0</mn><mo>≤</mo><mi>x</mi><mo>&lt;</mo><mi>M</mi></mrow></math> 内恰有一个整数满足全部条件。</p>
+<h2 id="s2">第一步　造出只影响一列的数</h2>
+<p>若能找出一个数 A，模 7 余 1、模 11 余 0，再找一个数 B，模 7 余 0、模 11 余 1，那么 3A+2B 就会按要求产生 (3,2)。为什么能找到这两个数？</p>
+<p>用上一节的办法。① 11=7+4，② 7=4+3，③ 4=3+1。先写 1=4−3，再代入②得 1=4−(7−4)=2×4−7。最后代入①，得到</p>
+<div class="equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1</mn><mo>=</mo><mn>2</mn><mo stretchy="false">(</mo><mn>11</mn><mo>−</mo><mn>7</mn><mo stretchy="false">)</mo><mo>−</mo><mn>7</mn><mo>=</mo><mn>2</mn><mo>×</mo><mn>11</mn><mo>−</mo><mn>3</mn><mo>×</mo><mn>7</mn><mo>.</mo></mrow></math></div>
+<p>把右边两项拆开。22 是 11 的倍数，故第二列为零。又因为它与 1 只差 21，故第一列为 1。−21 的角色正好相反。负号不能随意删掉，−21=−2×11+1。</p>
+<div class="tabwrap"><table>
+<thead>
+<tr>
+<th>构造的整数</th>
+<th>除以 7 的余数</th>
+<th>除以 11 的余数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A=22</td>
+<td>1</td>
+<td>0</td>
+</tr>
+<tr>
+<td>B=−21</td>
+<td>0</td>
+<td>1</td>
+</tr>
+<tr>
+<td>3A=66</td>
+<td>3</td>
+<td>0</td>
+</tr>
+<tr>
+<td>2B=−42</td>
+<td>0</td>
+<td>2</td>
+</tr>
+<tr>
+<td>3A+2B=24</td>
+<td>3</td>
+<td>2</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="s3">第二步　把做法推广到任意多列</h2>
+<p>对第 i 列取 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>M</mi><mi>i</mi></msub><mo>=</mo><mi>M</mi><mo>/</mo><msub><mi>m</mi><mi>i</mi></msub></mrow></math>。它包含其他所有模数，所以在其他列自动为 0。由于两两互素，第 i 列的模数与 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>M</mi><mi>i</mi></msub></mrow></math> 也互素。由贝祖等式存在 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>t</mi><mi>i</mi></msub></mrow></math> 使 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>M</mi><mi>i</mi></msub><msub><mi>t</mi><mi>i</mi></msub><mo>≡</mo><mn>1</mn><mspace width="1em"></mspace><mo>(</mo><mi>mod</mi><mspace width="0.333em"></mspace><mrow><msub><mi>m</mi><mi>i</mi></msub></mrow><mo>)</mo></mrow></math>。</p>
+<p>令 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>E</mi><mi>i</mi></msub><mo>=</mo><msub><mi>M</mi><mi>i</mi></msub><msub><mi>t</mi><mi>i</mi></msub></mrow></math>。任取一列 j 去检查，若 i≠j，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>E</mi><mi>i</mi></msub></mrow></math> 含因子 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>m</mi><mi>j</mi></msub></mrow></math>，这一项消失。若 i=j，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>E</mi><mi>j</mi></msub></mrow></math> 在本列化成 1。所以</p>
+<div class="equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>x</mi><mo>=</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>k</mi></munderover><msub><mi>a</mi><mi>i</mi></msub><msub><mi>E</mi><mi>i</mi></msub></mrow></math></div>
+<p>在第 j 列只剩 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>a</mi><mi>j</mi></msub></mrow></math>。因为 j 任意，这个式子同时满足所有条件。到这里证明的是存在，没有用试到一个答案来代替证明。</p>
+<h2 id="s4">第三步　补上唯一性中容易跳过的一行</h2>
+<p>设 x、y 都满足条件，那么差 z=x−y 被每个模数整除。要证明模数的乘积也整除 z，要用到互素。否则 4 和 6 都整除 12，24 却不能整除 12。</p>
+<p>先看互素的 m、n。写 z=mu，且 n 整除 mu。由贝祖等式取 sm+tn=1。两边乘 u 后，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>u</mi><mo>=</mo><mi>s</mi><mo stretchy="false">(</mo><mi>m</mi><mi>u</mi><mo stretchy="false">)</mo><mo>+</mo><mi>t</mi><mo stretchy="false">(</mo><mi>n</mi><mi>u</mi><mo stretchy="false">)</mo></mrow></math>。右边两项都被 n 整除，故 u 是 n 的倍数，从而 z 是 mn 的倍数。把 mn 和下一个模数继续合并即可归纳到 M。</p>
+<p>于是任意两个解相差 M 的倍数。反过来，给任意一个解加上 M 的整数倍，每个条件都不变。分糖题的全部整数解便是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>24</mn><mo>+</mo><mn>77</mn><mi>k</mi></mrow></math>，其中 k 为整数。若另知糖果在 80 到 140 颗之间，唯一答案变成 101。</p>
+<h2 id="s5">第四步　三只钟怎样同时对齐</h2>
+<p>第一个钟每 3 步回零，指针在 2。第二个钟模 5 指向 3，第三个钟模 7 指向 2。取总周期 105，逐列做表。逆元这一列要在当前行的模数下计算。</p>
+<div class="tabwrap"><table>
+<thead>
+<tr>
+<th>模数</th>
+<th>目标</th>
+<th>其余两数的积</th>
+<th>积的余数</th>
+<th>逆元</th>
+<th>这一行贡献</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>3</td>
+<td>2</td>
+<td>35</td>
+<td>2</td>
+<td>2</td>
+<td>140</td>
+</tr>
+<tr>
+<td>5</td>
+<td>3</td>
+<td>21</td>
+<td>1</td>
+<td>1</td>
+<td>63</td>
+</tr>
+<tr>
+<td>7</td>
+<td>2</td>
+<td>15</td>
+<td>1</td>
+<td>1</td>
+<td>30</td>
+</tr>
+</tbody>
+</table></div>
+<p>三项之和 233，减去两次 105，得到 23。逐个代回 23=7×3+2=4×5+3=3×7+2。每次求出结果都应做这三次核验，取模时写错一行通常就能查出来。</p>
+<h2 id="s6">第五步　模数有公因子时先判相容</h2>
+<p>例题，模 6 余 4，模 8 余 2。直接写 x=4+6t，代入第二式得 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>6</mn><mi>t</mi><mo>≡</mo><mo>−</mo><mn>2</mn><mspace width="1em"></mspace><mo>(</mo><mi>mod</mi><mspace width="0.333em"></mspace><mn>8</mn><mo>)</mo></mrow></math>。把等式两侧和模数同时除以 2，得到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>3</mn><mi>t</mi><mo>≡</mo><mo>−</mo><mn>1</mn><mspace width="1em"></mspace><mo>(</mo><mi>mod</mi><mspace width="0.333em"></mspace><mn>4</mn><mo>)</mo></mrow></math>，所以 t≡1 模 4，代回 x=10+24k。周期变成最小公倍数。</p>
+<p>一般地，若 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>x</mi><mo>=</mo><mi>a</mi><mo>+</mo><mi>m</mi><mi>t</mi><mo>=</mo><mi>b</mi><mo>+</mo><mi>n</mi><mi>u</mi></mrow></math>，则 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>m</mi><mi>t</mi><mo>−</mo><mi>n</mi><mi>u</mi><mo>=</mo><mi>b</mi><mo>−</mo><mi>a</mi></mrow></math>。左边是最大公约数 g 的倍数，故 g 必须整除 b−a。若能整除，把 m、n 的贝祖等式乘以 (b−a)/g 就能构造 t 和 u，条件也充分。若第二个余数换成 3，两边要求的奇偶性不同，立即无解。</p>
+<h2 id="s7">换一道题，自己验证</h2><p>两个铃第一次分别在第 1、3 分钟响，以后每 4、9 分钟各响一次。何时第一次同时响？此后间隔多久？</p>
+<details class="answer"><summary>展开解题过程</summary><p>设 t=1+4k。第二个铃要求 4k≡2 模 9。因为 4×7=28≡1，得到 k≡14≡5 模 9。</p>
+<p>代回得 t=21+36j。21 除以 4 余 1，除以 9 余 3。两个周期互素，最小正周期是 36，所以第一次为第 21 分钟。</p>
+</details></div><p class="source-note">第五讲第 10、65–68 页的数学准备 · 分糖与时钟例题</p><section class="more"><a class="back" href="cryptography-21.html"><svg aria-hidden="true" class="icon" fill="none" height="17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="17"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg> 扩展欧几里得算法与贝祖等式</a><a class="link" href="cryptography-23.html">费马小定理、欧拉函数与快速幂<span class="longarr"><svg fill="none" height="15" viewbox="0 0 36 15" width="36"><path d="M0 7.6h34m-6.6-6.3 6.4 6.3-6.4 6.3" stroke="currentColor" stroke-width="1.4"></path></svg></span></a></section></article></main><footer class="frame"><span>©  <em>hyggeZ</em></span><a href="#top">回到顶部 <svg aria-hidden="true" class="icon" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="16"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg></a></footer></body></html>

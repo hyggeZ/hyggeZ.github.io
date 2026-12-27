@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>费马小定理、欧拉函数与快速幂 · 密码学原理与实践 · hyggeZ</title><link href="styles.css" rel="stylesheet"/><style>.lesson{width:1120px;margin:89px auto 120px;display:grid;grid-template-columns:207px 740px;gap:102px;align-items:start}
+.toc{font:420 16px/1.4 var(--sans);color:var(--grey)}
+.toc .back{font-size:16px}
+.toc ol{display:flex;flex-direction:column;gap:21px;margin-top:38px;list-style:none}
+.toc li{display:flex;align-items:center;gap:22px;position:relative}
+.toc em{color:#868984;font:15px var(--sans);font-variant-numeric:tabular-nums}
+.toc li.now,.toc li.now em{color:var(--blue);font-weight:550}
+.toc li.now:before{position:absolute;content:'';width:2px;height:21px;left:-16px;background:var(--blue)}
+.leadnum{font-size:16px;letter-spacing:.08em;display:flex;gap:16px;align-items:center;color:var(--blue)}
+.leadnum span{height:1px;width:26px;background:currentColor}
+.lessonbody h1{font-size:55px;margin:16px 0 31px;letter-spacing:.06em}
+.lessonbody p{font:420 19px/2 var(--sans);color:#343733;letter-spacing:.025em;text-align:justify}
+.lessonbody h2{font-size:29px;letter-spacing:.04em;margin:52px 0 21px}
+.lessonbody code{font:16.5px var(--mono);color:var(--blue)}
+.timefig{margin:28px 0 33px;text-align:center}
+.timefig svg{width:94%;font:440 18px var(--sans)}
+figcaption{font:15px/1.75 var(--cn);color:var(--grey)}
+.codebox{background:#f1f2ef;margin:31px 0 26px;padding:19px 30px 30px}
+.codebox .bar,.codebox .bar span{display:flex;align-items:center;justify-content:space-between;gap:7px;font-family:var(--sans);color:var(--grey);font-size:14px}
+.codebox .bar{font:14px var(--mono);margin-bottom:23px}
+.codebox pre{font:16px/1.65 var(--mono);tab-size:4}
+.codebox .k{color:var(--blue)}.codebox .fn{color:#af4420}
+.more{display:flex;align-items:center;justify-content:space-between;margin-top:76px;padding-top:34px;border-top:1px solid var(--line)}
+
+</style><link href="finish.css" rel="stylesheet"/><link href="assets/mark.svg" rel="icon" type="image/svg+xml"/><script defer="" src="script.js"></script><meta content="密码学原理与实践 · 费马小定理、欧拉函数与快速幂。怎样求 7 21 的末一位？直接写出整个数需要很多位，保留个位却十分容易。这一题有两条路。第一条利用互素性缩短指数，第二条按二进制分解指数。两条路的使用条件有一个关键区别。 先备知识 同余相乘、质数、互素与逆元 先数清楚有哪些可逆的数 欧" name="description"/></head><body class="crypto-01-page"><header class="frame" id="top"><a class="brand" href="index.html">hyggeZ</a><nav aria-label="网站导航"><a href="index.html">首页</a><a aria-current="page" class="active" href="stacks.html">技术栈</a><a href="map.html">交叉图</a><a href="essays.html">随笔</a><a aria-label="搜索笔记" class="search" href="search.html"><svg aria-hidden="true" class="icon" fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="21"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg></a><a class="gh" href="https://github.com/hyggeZ" rel="noopener noreferrer" target="_blank">GitHub <svg aria-hidden="true" class="icon" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24" width="16"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a></nav><button aria-controls="smallnav" aria-expanded="false" aria-label="打开导航" class="menu"><svg aria-hidden="true" class="icon" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="24"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg><svg aria-hidden="true" class="icon" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="24"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button><div hidden="" id="smallnav"><a href="index.html">首页</a><a aria-current="page" class="active" href="stacks.html">技术栈</a><a href="map.html">交叉图</a><a href="essays.html">随笔</a><a href="search.html">搜索 <svg aria-hidden="true" class="icon" fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="18"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg></a><a class="gh" href="https://github.com/hyggeZ" rel="noopener noreferrer" target="_blank">GitHub <svg aria-hidden="true" class="icon" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24" width="16"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a></div></header><main class="lesson course"><aside class="toc"><a class="back" href="cryptography.html"><svg aria-hidden="true" class="icon" fill="none" height="17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="17"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg> 密码学原理与实践目录</a><ol><li class=""><a href="cryptography-01.html"><em>01</em><span>从一份发布公告辨认安全目标</span></a></li><li class=""><a href="cryptography-02.html"><em>02</em><span>密钥、随机数和口令的生命周期</span></a></li><li class=""><a href="cryptography-03.html"><em>03</em><span>Feistel 结构和 DES 的历史接口</span></a></li><li class=""><a href="cryptography-04.html"><em>04</em><span>AES 的状态矩阵和轮变换</span></a></li><li class=""><a href="cryptography-05.html"><em>05</em><span>从分组模式到认证加密</span></a></li><li class=""><a href="cryptography-06.html"><em>06</em><span>摘要、分块与 HMAC</span></a></li><li class=""><a href="cryptography-20.html"><em>07</em><span>同余、约分与逆元的存在条件</span></a></li><li class=""><a href="cryptography-21.html"><em>08</em><span>扩展欧几里得算法与贝祖等式</span></a></li><li class=""><a href="cryptography-22.html"><em>09</em><span>中国剩余定理的构造与唯一性</span></a></li><li class="now"><a aria-current="page" href="cryptography-23.html"><em>10</em><span>费马小定理、欧拉函数与快速幂</span></a></li><li class=""><a href="cryptography-24.html"><em>11</em><span>群、生成元与有限域里的除法</span></a></li><li class=""><a href="cryptography-25.html"><em>12</em><span>拉格朗日插值，从三个点恢复常数项</span></a></li><li class=""><a href="cryptography-07.html"><em>13</em><span>RSA 的正确性和消息编码</span></a></li><li class=""><a href="cryptography-08.html"><em>14</em><span>群运算、ElGamal 与承诺</span></a></li><li class=""><a href="cryptography-09.html"><em>15</em><span>签名的是哪一段字节</span></a></li><li class=""><a href="cryptography-10.html"><em>16</em><span>签名家族与一次实际验签</span></a></li><li class=""><a href="cryptography-11.html"><em>17</em><span>椭圆曲线上的点与标准接口</span></a></li><li class=""><a href="cryptography-12.html"><em>18</em><span>电子交易的双重签名与电子现金</span></a></li><li class=""><a href="cryptography-13.html"><em>19</em><span>从全员同意到门限分享</span></a></li><li class=""><a href="cryptography-14.html"><em>20</em><span>可验证份额与远程游戏</span></a></li><li class=""><a href="cryptography-15.html"><em>21</em><span>零知识证明的三个条件</span></a></li><li class=""><a href="cryptography-16.html"><em>22</em><span>承诺、挑战与响应</span></a></li><li class=""><a href="cryptography-17.html"><em>23</em><span>预分配、分发与密钥协商</span></a></li><li class=""><a href="cryptography-18.html"><em>24</em><span>Kerberos 的票据为什么分两层</span></a></li><li class=""><a href="cryptography-19.html"><em>25</em><span>证书路径、信任网与 TLS</span></a></li></ol></aside><article class="lessonbody"><div class="leadnum">密码学原理与实践 · 10<span></span>整数与有限运算</div><h1>费马小定理、欧拉函数与快速幂</h1><div class="prosebody"><p>怎样求 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mn>7</mn><mrow><mn>21</mn></mrow></msup></mrow></math> 的末一位？直接写出整个数需要很多位，保留个位却十分容易。这一题有两条路。第一条利用互素性缩短指数，第二条按二进制分解指数。两条路的使用条件有一个关键区别。</p><div class="prior"><b>先备知识</b>同余相乘、质数、互素与逆元</div>
+<h2 id="s1">先数清楚有哪些可逆的数</h2>
+<p>欧拉函数 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>φ</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo></mrow></math> 表示 1 到 n 中与 n 互素的整数个数。取 n=10，排除 2、4、5、6、8、10，留下 1、3、7、9，故 φ(10)=4。素数 p 只有 p 自己被排除，所以 φ(p)=p−1。</p>
+<p>若 n=pq，p、q 为不同素数。从 1 到 pq 中，p 的倍数有 q 个，q 的倍数有 p 个，pq 被删了两次，应加回一次。因此</p>
+<div class="equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>φ</mi><mo stretchy="false">(</mo><mi>p</mi><mi>q</mi><mo stretchy="false">)</mo><mo>=</mo><mi>p</mi><mi>q</mi><mo>−</mo><mi>q</mi><mo>−</mo><mi>p</mi><mo>+</mo><mn>1</mn><mo>=</mo><mo stretchy="false">(</mo><mi>p</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mo stretchy="false">(</mo><mi>q</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mo>.</mo></mrow></math></div>
+<p>例如 n=33，φ(33)=33−11−3+1=20。p=q 时这一步计数已经不同。对于 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mi>p</mi><mi>k</mi></msup></mrow></math> 只需删去 p 的倍数，共 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mi>p</mi><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msup></mrow></math> 个，不能套用不同素数的公式。</p>
+<h2 id="s2">用四张卡片看懂欧拉定理</h2>
+<p>在 1、3、7、9 四张卡上分别乘 7，取模 10 得 7、1、9、3。位置打乱了，卡片的集合没变。把结果全部相乘，就多出了四个 7，同时总乘积在模 10 下又没变。这就是指数 4 出现的原因。</p>
+<p><strong>定理。</strong> 设 n&gt;1 且 a 与 n 互素，则 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mi>a</mi><mrow><mi>φ</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo></mrow></msup><mo>≡</mo><mn>1</mn><mspace width="1em"></mspace><mo>(</mo><mi>mod</mi><mspace width="0.333em"></mspace><mi>n</mi><mo>)</mo></mrow></math>。</p>
+<p><strong>第一步，证明不会跑出集合。</strong> 把所有可逆类写成 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>r</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>r</mi><mi>k</mi></msub></mrow></math>，其中 k=φ(n)。每个 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>a</mi><msub><mi>r</mi><mi>i</mi></msub></mrow></math> 仍可逆，因为把它与 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msubsup><mi>r</mi><mi>i</mi><mrow><mo>−</mo><mn>1</mn></mrow></msubsup><msup><mi>a</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup></mrow></math> 相乘就得到 1。</p>
+<p><strong>第二步，证明没有重复。</strong> 若 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>a</mi><msub><mi>r</mi><mi>i</mi></msub><mo>≡</mo><mi>a</mi><msub><mi>r</mi><mi>j</mi></msub></mrow></math>，两边乘 a 的逆元就得 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>r</mi><mi>i</mi></msub><mo>≡</mo><msub><mi>r</mi><mi>j</mi></msub></mrow></math>。k 个不同结果放进 k 个位置，必然恰好出现原集合的每个元素一次。</p>
+<p><strong>第三步，证明可以消去。</strong> 设 P 是这些元素的积。由排列不改变乘积得 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mi>a</mi><mi>k</mi></msup><mi>P</mi><mo>≡</mo><mi>P</mi></mrow></math>。每个因子都可逆，P 也可逆，乘 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mi>P</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup></mrow></math> 后得到结论。若 a 与 n 不互素，第二步已经无法保证。</p>
+<h2 id="s3">费马小定理为何有两种写法</h2>
+<p>把模数换成素数 p。只要 p 不整除 a，就有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mi>a</mi><mrow><mi>p</mi><mo>−</mo><mn>1</mn></mrow></msup><mo>≡</mo><mn>1</mn><mspace width="1em"></mspace><mo>(</mo><mi>mod</mi><mspace width="0.333em"></mspace><mi>p</mi><mo>)</mo></mrow></math>。两边乘 a 得 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mi>a</mi><mi>p</mi></msup><mo>≡</mo><mi>a</mi></mrow></math>。若 p 整除 a，后一个式子两边都是零，仍然成立。因此后一个版本对所有整数成立。反过来想从后一个版本约去 a，必须重新检查 a 是否可逆。</p>
+<p>例如 a=6、p=3。<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mn>6</mn><mn>3</mn></msup></mrow></math> 和 6 都余 0，但 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mn>6</mn><mn>2</mn></msup></mrow></math> 没有余 1。这个反例解释了为什么后面的正确性证明要把零余数单列一行。</p>
+<h2 id="s4">例题的第一种解法，缩短指数</h2>
+<p>7 和 10 互素，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mn>7</mn><mn>4</mn></msup><mo>≡</mo><mn>1</mn><mspace width="1em"></mspace><mo>(</mo><mi>mod</mi><mspace width="0.333em"></mspace><mrow><mn>10</mn></mrow><mo>)</mo></mrow></math>。把 21 写成 5×4+1，原式为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false">(</mo><msup><mn>7</mn><mn>4</mn></msup><msup><mo stretchy="false">)</mo><mn>5</mn></msup><mo>·</mo><mn>7</mn></mrow></math>，所以末位是 7。注意被除的是指数 21，除数是 φ(10)，底数的余数仍按 10 来算。</p>
+<p>若换成 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mn>2</mn><mn>4</mn></msup></mrow></math> 的个位，指数除以 4 余零，贸然把结果写作 1 就错了，实际末位是 6。下面的方法对此仍然有效。</p>
+<h2 id="s5">第二种解法，逐位平方</h2>
+<p>令 R 保存已选幂的乘积，b 是当前底数，e 是还没处理的指数。始终要求 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>R</mi><msup><mi>b</mi><mi>e</mi></msup></mrow></math> 与原题同余。偶数 e=2t 时直接把 b 换成平方、e 换成 t。奇数 e=2t+1 时先把一个 b 乘到 R 上，再处理剩余的 2t。每轮都把所有乘积取模。</p>
+<div class="tabwrap"><table>
+<thead>
+<tr>
+<th>轮前 e</th>
+<th>轮前 b</th>
+<th>轮前 R</th>
+<th>选择</th>
+<th>轮后 R</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>21</td>
+<td>7</td>
+<td>1</td>
+<td>奇，乘 7</td>
+<td>7</td>
+</tr>
+<tr>
+<td>10</td>
+<td>9</td>
+<td>7</td>
+<td>偶，跳过</td>
+<td>7</td>
+</tr>
+<tr>
+<td>5</td>
+<td>1</td>
+<td>7</td>
+<td>奇，乘 1</td>
+<td>7</td>
+</tr>
+<tr>
+<td>2</td>
+<td>1</td>
+<td>7</td>
+<td>偶，跳过</td>
+<td>7</td>
+</tr>
+<tr>
+<td>1</td>
+<td>1</td>
+<td>7</td>
+<td>奇，乘 1</td>
+<td>7</td>
+</tr>
+</tbody>
+</table></div>
+<p>走到 e=0 时 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mi>b</mi><mn>0</mn></msup><mo>=</mo><mn>1</mn></mrow></math>，R 就是答案。每轮去掉一个二进制位，乘法次数为对数级。此法只用了乘法结合律和同余相乘的规则，所以不要求互素。</p>
+<h2 id="s6">换一道题，自己验证</h2><p>用两种方法算 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mn>3</mn><mrow><mn>13</mn></mrow></msup><mo>mod</mo><mn>10</mn></mrow></math>。能否对所有底数无条件把指数除以 4 取余？</p>
+<details class="answer"><summary>展开解题过程</summary><p>3 与 10 互素，13=3×4+1，所以余 3。又 13=8+4+1，平方依次得 9、1、1，故余 1×1×3=3。若底数换成 2，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mn>2</mn><mn>4</mn></msup></mrow></math> 余 6 而 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mn>2</mn><mn>0</mn></msup></mrow></math> 余 1，不能无条件约去一整段指数。</p>
+</details></div><p class="source-note">第五讲第 8–10 页 · 正确性证明所用定理与扩展</p><section class="more"><a class="back" href="cryptography-22.html"><svg aria-hidden="true" class="icon" fill="none" height="17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="17"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg> 中国剩余定理的构造与唯一性</a><a class="link" href="cryptography-24.html">群、生成元与有限域里的除法<span class="longarr"><svg fill="none" height="15" viewbox="0 0 36 15" width="36"><path d="M0 7.6h34m-6.6-6.3 6.4 6.3-6.4 6.3" stroke="currentColor" stroke-width="1.4"></path></svg></span></a></section></article></main><footer class="frame"><span>©  <em>hyggeZ</em></span><a href="#top">回到顶部 <svg aria-hidden="true" class="icon" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="16"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg></a></footer></body></html>

@@ -353,3 +353,25 @@ body{min-width:0}
  .course .toc ol{position:relative;margin-left:-22px;padding:2px 4px 10px 22px;max-height:max(140px,calc(100vh - 305px));overflow-y:auto;scrollbar-width:thin;scrollbar-color:#d8d9d3 transparent}
  .course .toc li{flex-shrink:0}
 }
+
+.course .prior,.course .readsteps,.course .walk{font:15px/1.8 var(--sans);color:#60645f}
+.course .prior{padding-top:20px;border-top:1px solid var(--line)}
+.course .prior b{font-weight:550;color:var(--ink);margin-right:18px}
+.course .readsteps{counter-reset:s;display:grid;grid-template-columns:1fr 1fr;gap:9px 20px;padding:21px 0 25px;border-bottom:1px solid var(--line);scroll-margin-top:22px}
+.course .readsteps button,.course .walk button{cursor:pointer;text-align:left;color:var(--blue);display:flex;align-items:baseline}
+.course .readsteps button:first-child{grid-column:1/-1;font-weight:600;justify-self:start}
+.course .readsteps button:first-child:after{content:" →";white-space:pre}
+.course .readsteps button:not(:first-child){counter-increment:s;color:#40453f}
+.course .readsteps button:not(:first-child):before{content:counter(s,decimal-leading-zero);color:#888c85;font:14px var(--serif);margin-right:11px}
+.course .readsteps button[aria-current=step],.course .readsteps button:hover{color:var(--blue)}
+.course .lessonpart h2{scroll-margin-top:30px;outline:none}
+.course .lessonpart h3{line-height:1.6;font-size:20px;color:#17388d;margin:32px 0 14px}
+.course .lessonpart>p:first-of-type{margin-top:13px}
+.course .answer,.course .walk{margin-top:24px;border-block:1px solid var(--line);padding:17px 0}
+.course .answer summary{cursor:pointer;color:var(--blue);font:16px/2 var(--sans)}
+.course .answer p{margin:20px 0 13px}
+.course .walk:not([hidden]){display:flex;justify-content:space-between}
+.course .walk button:disabled{opacity:.4;cursor:default}
+.course .prosebody section[hidden],.course .walk[hidden]{display:none}
+@media(max-width:760px){.course .readsteps{grid-template-columns:1fr;gap:8px;font-size:14px}.course .prior{font-size:14px}.course .lessonpart h3{font-size:18px}}
+@media print{.course .prosebody section[hidden]{display:block}.course .readsteps,.course .walk{display:none!important}}

@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>扩展欧几里得算法与贝祖等式 · 密码学原理与实践 · hyggeZ</title><link href="styles.css" rel="stylesheet"/><style>.lesson{width:1120px;margin:89px auto 120px;display:grid;grid-template-columns:207px 740px;gap:102px;align-items:start}
+.toc{font:420 16px/1.4 var(--sans);color:var(--grey)}
+.toc .back{font-size:16px}
+.toc ol{display:flex;flex-direction:column;gap:21px;margin-top:38px;list-style:none}
+.toc li{display:flex;align-items:center;gap:22px;position:relative}
+.toc em{color:#868984;font:15px var(--sans);font-variant-numeric:tabular-nums}
+.toc li.now,.toc li.now em{color:var(--blue);font-weight:550}
+.toc li.now:before{position:absolute;content:'';width:2px;height:21px;left:-16px;background:var(--blue)}
+.leadnum{font-size:16px;letter-spacing:.08em;display:flex;gap:16px;align-items:center;color:var(--blue)}
+.leadnum span{height:1px;width:26px;background:currentColor}
+.lessonbody h1{font-size:55px;margin:16px 0 31px;letter-spacing:.06em}
+.lessonbody p{font:420 19px/2 var(--sans);color:#343733;letter-spacing:.025em;text-align:justify}
+.lessonbody h2{font-size:29px;letter-spacing:.04em;margin:52px 0 21px}
+.lessonbody code{font:16.5px var(--mono);color:var(--blue)}
+.timefig{margin:28px 0 33px;text-align:center}
+.timefig svg{width:94%;font:440 18px var(--sans)}
+figcaption{font:15px/1.75 var(--cn);color:var(--grey)}
+.codebox{background:#f1f2ef;margin:31px 0 26px;padding:19px 30px 30px}
+.codebox .bar,.codebox .bar span{display:flex;align-items:center;justify-content:space-between;gap:7px;font-family:var(--sans);color:var(--grey);font-size:14px}
+.codebox .bar{font:14px var(--mono);margin-bottom:23px}
+.codebox pre{font:16px/1.65 var(--mono);tab-size:4}
+.codebox .k{color:var(--blue)}.codebox .fn{color:#af4420}
+.more{display:flex;align-items:center;justify-content:space-between;margin-top:76px;padding-top:34px;border-top:1px solid var(--line)}
+
+</style><link href="finish.css" rel="stylesheet"/><link href="assets/mark.svg" rel="icon" type="image/svg+xml"/><script defer="" src="script.js"></script><meta content="密码学原理与实践 · 扩展欧几里得算法与贝祖等式。已知 3 在模 8 下有逆元，怎样把它算出来？从 1、2、3 逐个试可以答对这道小题，却没有解释为什么互素就一定有解。我们要让每一次除法同时留下两条信息，余数是多少，它是怎样由原来的两个数拼出来的。 先备知识 同余的定义、带余除法与括号展开" name="description"/></head><body class="crypto-01-page"><header class="frame" id="top"><a class="brand" href="index.html">hyggeZ</a><nav aria-label="网站导航"><a href="index.html">首页</a><a aria-current="page" class="active" href="stacks.html">技术栈</a><a href="map.html">交叉图</a><a href="essays.html">随笔</a><a aria-label="搜索笔记" class="search" href="search.html"><svg aria-hidden="true" class="icon" fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="21"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg></a><a class="gh" href="https://github.com/hyggeZ" rel="noopener noreferrer" target="_blank">GitHub <svg aria-hidden="true" class="icon" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24" width="16"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a></nav><button aria-controls="smallnav" aria-expanded="false" aria-label="打开导航" class="menu"><svg aria-hidden="true" class="icon" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="24"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg><svg aria-hidden="true" class="icon" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="24"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button><div hidden="" id="smallnav"><a href="index.html">首页</a><a aria-current="page" class="active" href="stacks.html">技术栈</a><a href="map.html">交叉图</a><a href="essays.html">随笔</a><a href="search.html">搜索 <svg aria-hidden="true" class="icon" fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="18"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg></a><a class="gh" href="https://github.com/hyggeZ" rel="noopener noreferrer" target="_blank">GitHub <svg aria-hidden="true" class="icon" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24" width="16"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a></div></header><main class="lesson course"><aside class="toc"><a class="back" href="cryptography.html"><svg aria-hidden="true" class="icon" fill="none" height="17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="17"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg> 密码学原理与实践目录</a><ol><li class=""><a href="cryptography-01.html"><em>01</em><span>从一份发布公告辨认安全目标</span></a></li><li class=""><a href="cryptography-02.html"><em>02</em><span>密钥、随机数和口令的生命周期</span></a></li><li class=""><a href="cryptography-03.html"><em>03</em><span>Feistel 结构和 DES 的历史接口</span></a></li><li class=""><a href="cryptography-04.html"><em>04</em><span>AES 的状态矩阵和轮变换</span></a></li><li class=""><a href="cryptography-05.html"><em>05</em><span>从分组模式到认证加密</span></a></li><li class=""><a href="cryptography-06.html"><em>06</em><span>摘要、分块与 HMAC</span></a></li><li class=""><a href="cryptography-20.html"><em>07</em><span>同余、约分与逆元的存在条件</span></a></li><li class="now"><a aria-current="page" href="cryptography-21.html"><em>08</em><span>扩展欧几里得算法与贝祖等式</span></a></li><li class=""><a href="cryptography-22.html"><em>09</em><span>中国剩余定理的构造与唯一性</span></a></li><li class=""><a href="cryptography-23.html"><em>10</em><span>费马小定理、欧拉函数与快速幂</span></a></li><li class=""><a href="cryptography-24.html"><em>11</em><span>群、生成元与有限域里的除法</span></a></li><li class=""><a href="cryptography-25.html"><em>12</em><span>拉格朗日插值，从三个点恢复常数项</span></a></li><li class=""><a href="cryptography-07.html"><em>13</em><span>RSA 的正确性和消息编码</span></a></li><li class=""><a href="cryptography-08.html"><em>14</em><span>群运算、ElGamal 与承诺</span></a></li><li class=""><a href="cryptography-09.html"><em>15</em><span>签名的是哪一段字节</span></a></li><li class=""><a href="cryptography-10.html"><em>16</em><span>签名家族与一次实际验签</span></a></li><li class=""><a href="cryptography-11.html"><em>17</em><span>椭圆曲线上的点与标准接口</span></a></li><li class=""><a href="cryptography-12.html"><em>18</em><span>电子交易的双重签名与电子现金</span></a></li><li class=""><a href="cryptography-13.html"><em>19</em><span>从全员同意到门限分享</span></a></li><li class=""><a href="cryptography-14.html"><em>20</em><span>可验证份额与远程游戏</span></a></li><li class=""><a href="cryptography-15.html"><em>21</em><span>零知识证明的三个条件</span></a></li><li class=""><a href="cryptography-16.html"><em>22</em><span>承诺、挑战与响应</span></a></li><li class=""><a href="cryptography-17.html"><em>23</em><span>预分配、分发与密钥协商</span></a></li><li class=""><a href="cryptography-18.html"><em>24</em><span>Kerberos 的票据为什么分两层</span></a></li><li class=""><a href="cryptography-19.html"><em>25</em><span>证书路径、信任网与 TLS</span></a></li></ol></aside><article class="lessonbody"><div class="leadnum">密码学原理与实践 · 08<span></span>整数与有限运算</div><h1>扩展欧几里得算法与贝祖等式</h1><div class="prosebody"><p>已知 3 在模 8 下有逆元，怎样把它算出来？从 1、2、3 逐个试可以答对这道小题，却没有解释为什么互素就一定有解。我们要让每一次除法同时留下两条信息，余数是多少，它是怎样由原来的两个数拼出来的。</p><div class="prior"><b>先备知识</b>同余的定义、带余除法与括号展开</div>
+<h2 id="s1">第一步　为什么能把大数换成余数</h2>
+<p>设 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>a</mi><mo>≥</mo><mi>b</mi><mo>&gt;</mo><mn>0</mn></mrow></math>，做一次带余除法 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>a</mi><mo>=</mo><mi>q</mi><mi>b</mi><mo>+</mo><mi>r</mi></mrow></math>，其中 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>0</mn><mo>≤</mo><mi>r</mi><mo>&lt;</mo><mi>b</mi></mrow></math>。要证明的是</p>
+<div class="equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo movablelimits="true">gcd</mo><mo stretchy="false">(</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo stretchy="false">)</mo><mo>=</mo><mo movablelimits="true">gcd</mo><mo stretchy="false">(</mo><mi>b</mi><mo>,</mo><mi>r</mi><mo stretchy="false">)</mo><mo>.</mo></mrow></math></div>
+<p>从左往右看。任取 a 和 b 的公约数 d，因为它整除 a 也整除 qb，必然整除差 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>r</mi><mo>=</mo><mi>a</mi><mo>−</mo><mi>q</mi><mi>b</mi></mrow></math>。于是 d 也是 b 和 r 的公约数。</p>
+<p>从右往左看。若 d 同时整除 b 和 r，则它整除 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>q</mi><mi>b</mi><mo>+</mo><mi>r</mi><mo>=</mo><mi>a</mi></mrow></math>。两对数拥有完全相同的正公约数集合，取其中最大的值得到等式。单讲一个方向只能证明包含关系。</p>
+<p>用 (8,3) 做三次替换。第二个数每次都严格变小，非负整数不可能无限下降，一定到零。此时 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo movablelimits="true">gcd</mo><mo stretchy="false">(</mo><mi>d</mi><mo>,</mo><mn>0</mn><mo stretchy="false">)</mo><mo>=</mo><mi>d</mi></mrow></math>，因为每个正数都整除零。</p>
+<div class="tabwrap"><table>
+<thead>
+<tr>
+<th>被除数</th>
+<th>除数</th>
+<th>商</th>
+<th>余数</th>
+<th>下一对</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>8</td>
+<td>3</td>
+<td>2</td>
+<td>2</td>
+<td>(3,2)</td>
+</tr>
+<tr>
+<td>3</td>
+<td>2</td>
+<td>1</td>
+<td>1</td>
+<td>(2,1)</td>
+</tr>
+<tr>
+<td>2</td>
+<td>1</td>
+<td>2</td>
+<td>0</td>
+<td>(1,0)</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="s2">第二步　贝祖等式为什么一定能写出</h2>
+<p><strong>定理。</strong> 对不全为零的非负整数 a、b，存在整数 x、y，使 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>a</mi><mi>x</mi><mo>+</mo><mi>b</mi><mi>y</mi><mo>=</mo><mo movablelimits="true">gcd</mo><mo stretchy="false">(</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo stretchy="false">)</mo></mrow></math>。系数可以是负数。</p>
+<p>最开始 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>a</mi><mo>=</mo><mn>1</mn><mi>a</mi><mo>+</mo><mn>0</mn><mi>b</mi></mrow></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>b</mi><mo>=</mo><mn>0</mn><mi>a</mi><mo>+</mo><mn>1</mn><mi>b</mi></mrow></math>。假设相邻两行的余数 u、v 都能这样表示，系数分别为 (x₁,y₁) 和 (x₂,y₂)。下一行是 u−qv，把两条等式相减，得到</p>
+<div class="equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>u</mi><mo>−</mo><mi>q</mi><mi>v</mi><mo>=</mo><mo stretchy="false">(</mo><msub><mi>x</mi><mn>1</mn></msub><mo>−</mo><mi>q</mi><msub><mi>x</mi><mn>2</mn></msub><mo stretchy="false">)</mo><mi>a</mi><mo>+</mo><mo stretchy="false">(</mo><msub><mi>y</mi><mn>1</mn></msub><mo>−</mo><mi>q</mi><msub><mi>y</mi><mn>2</mn></msub><mo stretchy="false">)</mo><mi>b</mi><mo>.</mo></mrow></math></div>
+<p>商 q 是整数，新的两个系数仍是整数。归纳下去，最后一个非零余数也能写成这种形式。上一步已经证明它等于最大公约数，这就把「存在」和「如何计算」一起证明了。</p>
+<p>还有一层含义。任何整数线性组合 ax+by 都是最大公约数的倍数，而最大公约数本身就有这种表示，故它也是所有正整数线性组合值中最小的一个。这里限制为正的是结果，系数仍可为负。</p>
+<h2 id="s3">第三步　把 3 在模 8 下的逆元逐行倒推</h2>
+<p>题目要求 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>3</mn><mi>x</mi><mo>≡</mo><mn>1</mn><mspace width="1em"></mspace><mo>(</mo><mi>mod</mi><mspace width="0.333em"></mspace><mn>8</mn><mo>)</mo></mrow></math>。先在纸上给除法编号。① 8=2×3+2，② 3=1×2+1，③ 2=2×1+0。第三行只负责告诉我们停在哪里。从产生余数 1 的第二行回去。</p>
+<div class="equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1</mn><mo>=</mo><mn>3</mn><mo>−</mo><mn>1</mn><mo>×</mo><mn>2</mn><mo>.</mo></mrow></math></div>
+<p>现在出现的 2 是第一行的余数，所以从①解出 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>2</mn><mo>=</mo><mn>8</mn><mo>−</mo><mn>2</mn><mo>×</mo><mn>3</mn></mrow></math>。把整个右边放进原来那个 2 的位置。</p>
+<div class="equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1</mn><mo>=</mo><mn>3</mn><mo>−</mo><mo stretchy="false">(</mo><mn>8</mn><mo>−</mo><mn>2</mn><mo>×</mo><mn>3</mn><mo stretchy="false">)</mo><mo>.</mo></mrow></math></div>
+<p>括号外是减号，展开后两项都变号。于是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1</mn><mo>=</mo><mn>3</mn><mo>−</mo><mn>8</mn><mo>+</mo><mn>2</mn><mo>×</mo><mn>3</mn></mrow></math>。把两个含 3 的项合并，得到</p>
+<div class="equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1</mn><mo>=</mo><mn>3</mn><mo>×</mo><mn>3</mn><mo>+</mo><mn>8</mn><mo>×</mo><mo stretchy="false">(</mo><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mo>.</mo></mrow></math></div>
+<p>对齐 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1</mn><mo>=</mo><mn>3</mn><mi>x</mi><mo>+</mo><mn>8</mn><mi>y</mi></mrow></math>，x=3，y=−1。取模 8 时消失的是 8y，所以读出 3 的系数。验算 3×3=9，余 1。若误读成 −1，乘回去得到 −3，规范余数为 5，立刻发现不对。</p>
+<h2 id="s4">第四步　换成模 10，为什么答案变成 7</h2>
+<p>10=3×3+1，故 1=10−3×3。写成 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1</mn><mo>=</mo><mn>3</mn><mo stretchy="false">(</mo><mo>−</mo><mn>3</mn><mo stretchy="false">)</mo><mo>+</mo><mn>10</mn><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></math> 才容易看出系数。原方程的 x 可以取 −3。要求最小正代表就加一次 10，得 7。验算 21=2×10+1。</p>
+<p>再看 6 和 10。10=6+4，6=4+2，4=2×2，所以最后余数是 2。倒推只能得到 2=2×6−10。任意 6x+10y 都是偶数，目标 1 永远达不到。程序必须先检查最大公约数。</p>
+<h2 id="s5">第五步　把倒推改成递归返回</h2>
+<p>约定函数接收 (a,b)，返回 (d,x,y)。最底层 b=0 时返回 (a,1,0)。下一层若已给出 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>b</mi><mi>u</mi><mo>+</mo><mo stretchy="false">(</mo><mi>a</mi><mo>mod</mo><mi>b</mi><mo stretchy="false">)</mo><mi>v</mi><mo>=</mo><mi>d</mi></mrow></math>，用 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>a</mi><mo>mod</mo><mi>b</mi><mo>=</mo><mi>a</mi><mo>−</mo><mi>q</mi><mi>b</mi></mrow></math> 替换，可得 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>a</mi><mi>v</mi><mo>+</mo><mi>b</mi><mo stretchy="false">(</mo><mi>u</mi><mo>−</mo><mi>q</mi><mi>v</mi><mo stretchy="false">)</mo><mo>=</mo><mi>d</mi></mrow></math>。所以返回值的顺序必须是 v 在前，u−qv 在后。</p>
+<div class="tabwrap"><table>
+<thead>
+<tr>
+<th>这一层的输入</th>
+<th>下层系数 (u,v)</th>
+<th>商 q</th>
+<th>本层 (x,y)</th>
+<th>核对</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>(1,0)</td>
+<td>终点</td>
+<td>—</td>
+<td>(1,0)</td>
+<td>1</td>
+</tr>
+<tr>
+<td>(2,1)</td>
+<td>(1,0)</td>
+<td>2</td>
+<td>(0,1)</td>
+<td>1</td>
+</tr>
+<tr>
+<td>(3,2)</td>
+<td>(0,1)</td>
+<td>1</td>
+<td>(1,−1)</td>
+<td>3−2</td>
+</tr>
+<tr>
+<td>(8,3)</td>
+<td>(1,−1)</td>
+<td>2</td>
+<td>(−1,3)</td>
+<td>−8+9</td>
+</tr>
+</tbody>
+</table></div>
+<p>表格把 8 放在第一列，所以读第二个系数。下面程序特意把待求逆的数 a 放在第一位。若 a 小于模数，第一次商为 0，会自然交换两数。</p>
+<h2 id="s6">第六步　核对正解、负系数和无解</h2>
+<p>示例只处理小的正整数，模数大于 1。C++ 的负数取余可能为负，因此先取余、加模数、再取余。任意连续两次非终止除法后，第二个参数至少减半，因为第一步余数若超过原除数的一半，下一步只能再减去它一次。按定长整数运算计，调用次数和递归栈均为对数级。</p>
+<p class="runhint">保存为 <code>main.cpp</code>，用 <code>g++ -std=c++17 main.cpp -o main</code> 编译，运行生成的程序。</p><div class="codebox"><div class="bar" title="保存为 main.cpp 后执行 g++ -std=c++17 main.cpp -o main">C++17<button class="copyit" type="button">复制</button></div><pre tabindex="0"><code>#include &lt;iostream&gt;
+#include &lt;tuple&gt;
+using namespace std;
+using I=long long;
+tuple&lt;I,I,I&gt; egcd(I a,I b){
+    if(b==0) return {a,1,0};
+    auto [d,u,v]=egcd(b,a%b);
+    return {d,v,u-(a/b)*v};
+}
+int main(){
+    for(I n:{8,10,12}){
+        auto [d,x,y]=egcd(3,n);
+        if(3*x+n*y!=d) return 1;
+        if(d!=1){ cout&lt;&lt;"none\n"; continue; }
+        I t=(x%n+n)%n;
+        cout&lt;&lt;x&lt;&lt;" -&gt; "&lt;&lt;t&lt;&lt;" : "&lt;&lt;3*t%n&lt;&lt;'\n';
+    }
+}</code></pre></div>
+<div class="codebox"><div class="bar">运行结果<button class="copyit" type="button">复制</button></div><pre tabindex="0"><code>3 -&gt; 3 : 1
+-3 -&gt; 7 : 1
+none</code></pre></div>
+<h2 id="s7">换一道题，自己验证</h2><p>独立算 17 在模 43 下的逆元。哪一行决定你要读出哪个系数？</p>
+<details class="answer"><summary>展开解题过程</summary><p>43=2×17+9，17=9+8，9=8+1。从最后的 1 开始，1=9−8=2×9−17=2×43−5×17。</p>
+<p>题目要 17 的系数，故取 −5，规范代表是 38。17×38=646=15×43+1。若错误地取 2，验算只有 34。</p>
+</details></div><p class="source-note">第五讲第 8 页第 4 步的数学准备 · 含手算与 C++17 对照</p><section class="more"><a class="back" href="cryptography-20.html"><svg aria-hidden="true" class="icon" fill="none" height="17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="17"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg> 同余、约分与逆元的存在条件</a><a class="link" href="cryptography-22.html">中国剩余定理的构造与唯一性<span class="longarr"><svg fill="none" height="15" viewbox="0 0 36 15" width="36"><path d="M0 7.6h34m-6.6-6.3 6.4 6.3-6.4 6.3" stroke="currentColor" stroke-width="1.4"></path></svg></span></a></section></article></main><footer class="frame"><span>©  <em>hyggeZ</em></span><a href="#top">回到顶部 <svg aria-hidden="true" class="icon" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24" width="16"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg></a></footer></body></html>
